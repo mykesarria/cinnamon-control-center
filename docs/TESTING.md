@@ -1,6 +1,6 @@
 ## Serviços simulados
 
-`verification/simulation/run.sh` roda os serviços do applet com as bibliotecas
+`tests/simulation/run.sh` roda os serviços do applet com as bibliotecas
 verdadeiras contra NetworkManager, BlueZ, UPower, ddcutil e PipeWire simulados,
 num barramento separado; não toca na rede, no som nem na tela reais. Sem
 argumentos roda todos os cenários em paralelo (cerca de 30 s); com um nome, mostra
@@ -81,7 +81,7 @@ da primeira execução comprova o resultado visual ou a escala ampliada.
 
 ## Alpha.109 — página e ações de notificações
 
-Executar `npm run check`. Em `tests/notifications.test.cjs`, verificar texto
+Executar `npm run check`. Em `tests/system/notifications.test.cjs`, verificar texto
 passivo sem perda de avisos, capacidades reais para Abrir, data separada do X,
 cache após cem refreshes gerais, ações antigas/destruídas, histórico vazio e
 múltiplas instâncias sem menu adicional. O roteiro nativo atualizado está em
@@ -92,7 +92,7 @@ fornecer app.get_id; o sinal St.Button.clicked exige seu argumento nativo.
 
 ## Alpha.108 — central de notificações
 
-Executar `npm run check`. Os casos de `tests/notifications.test.cjs` cobrem
+Executar `npm run check`. Os casos de `tests/system/notifications.test.cjs` cobrem
 histórico nativo/transitório, identidades repetidas, atualização e ordem,
 ações padrão/específicas, controles indisponíveis, limpeza durante chegada de
 outros avisos, transições de banner, timeout, descarte, cache da sessão,

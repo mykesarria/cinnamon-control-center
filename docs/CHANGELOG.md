@@ -1,5 +1,9 @@
 # Em desenvolvimento — estados persistentes e revisão do player
 
+- **Pastas organizadas (28/12/2026):** nenhum arquivo do applet mudou.
+  - Testes Node divididos em `tests/network`, `audio`, `power`, `interface` e `system`; os de Python em `tests/python`.
+  - Simulador de `verification/simulation` para `tests/simulation`; `verification/` fica toda fora do Git.
+  - `npm run spices` monta a pasta do Cinnamon Spices em `dist/spices` e pode rodar o validador oficial.
 - **Código antigo removido (28/12/2026):** só servia a versões alfa nunca publicadas e nada mais o alimentava.
   - Recuperação da conexão automática de rede (`links.ts` e o registro em `XDG_RUNTIME_DIR`): o applet não escreve mais
     `Autoconnect` em nenhum dispositivo.

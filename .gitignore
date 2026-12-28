@@ -3,6 +3,5 @@ build/
 dist/
 __pycache__/
 *.pyc
-# Validation evidence (screenshots, logs, old packages) stays on this machine; only the simulator is source.
-/verification/*
-!/verification/simulation/
+# Validation evidence (screenshots, logs, old packages) stays on this machine.
+/verification/

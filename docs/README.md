@@ -11,11 +11,12 @@
 | [history/](history/) | Arquivo histórico, como as notas de versão do antigo README. |
 
 As evidências citadas pelos relatórios (capturas, logs e roteiros de medição)
-ficam em [`../verification/`](../verification/), uma pasta por versão.
+ficam em `verification/`, uma pasta por versão, só na máquina de desenvolvimento (fora do Git).
 
 Convenções:
 
 - Uma mudança de comportamento entra no CHANGELOG; uma validação real, no VALIDATION.
 - Auditorias novas vão em `audits/` com um nome em MAIÚSCULAS-COM-HIFENS.
 - Relatórios antigos citam caminhos de arquivo da época (por exemplo,
-  `src/ui/widgets.ts`); eles não são atualizados depois das refatorações.
+  `src/ui/widgets.ts`, ou `tests/` antes da divisão por área); eles não são atualizados
+  depois das refatorações.

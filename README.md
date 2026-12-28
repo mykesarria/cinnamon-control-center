@@ -119,7 +119,7 @@ Comandos individuais: `npm run typecheck`, `npm run build`, `npm test`.
 src/
   applet.ts            entrada do Cinnamon: painel, preferências, ciclo de vida
   core/                runtime (Scope, D-Bus, erros, traduções) e modelos
-  services/            um serviço por área; network/ separa estado, links e linhas
+  services/            um serviço por área; network/ separa estado e linhas
   ui/
     widgets/           primitivas, botões, níveis e listas
     view/              camadas da ControlCenterView (estado → layout → home →
@@ -129,15 +129,37 @@ src/
 types/                 declarações mínimas das APIs GI/Cinnamon
 package/               metadata, schema de preferências, CSS e auxiliares Python
 po/                    catálogos Gettext (en, pt_BR, es) e modelo .pot (gerado por tools/i18n.py)
-tests/                 testes Node (ambiente GI simulado) e Python
-tools/                 build, traduções e instalação/restauração
+tests/
+  harness.cjs          ambiente GI simulado, usado por todos os testes Node
+  network/, audio/     rede, Bluetooth e modo avião; som, microfone e mídia
+  power/               bateria, perfis de energia, brilho e monitores
+  interface/           painel, popup, páginas, listas, tema e navegação
+  system/              ciclo de vida, preferências, notificações, impressoras,
+                       removíveis e casos que cruzam áreas
+  python/              editores de preferências, auxiliares, pacote e instalador
+  native/              conferência somente leitura numa sessão real do Cinnamon
+  simulation/          serviços simulados (run.sh), com as bibliotecas verdadeiras
+tools/                 build, traduções, instalação/restauração e pacote do Spices
+spices/                arquivos da página no Cinnamon Spices (ainda não existe; veja abaixo)
 docs/                  arquitetura, testes, validação, changelog e auditorias
-verification/simulation/  serviços simulados para testes; o resto da pasta são evidências locais, fora do Git
+verification/          evidências locais das validações, fora do Git
 build/, dist/          gerados pelo build (não editar)
 ```
 
 A ordem de compilação está em `tsconfig.json` (namespace `CC` + `outFile`, sem
 bundler): uma camada base sempre vem antes da que a estende.
+
+### Pacote para o Cinnamon Spices
+
+```sh
+npm run spices
+npm run spices -- --validator CAMINHO/validate-spice
+```
+
+Monta `dist/spices/control-center@cinnamon-dev/` no formato que o repositório pede; nada é
+enviado. A pasta `spices/` precisa ter `info.json` e `screenshot.png` (e, se houver,
+`README.md`); enquanto faltarem, o comando diz quais e termina com erro. O segundo comando
+também roda o validador oficial, que vem do repositório `linuxmint/cinnamon-spices-applets`.
 
 Documentação: [docs/README.md](docs/README.md).
 Histórico de versões: [docs/CHANGELOG.md](docs/CHANGELOG.md).
