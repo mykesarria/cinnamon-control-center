@@ -106,7 +106,8 @@ namespace CC {
     }
     export function initTranslations(path: string): void {
         packagePath = path;
-        Gettext.bindtextdomain(UUID, path + '/locale');
+        // Cinnamon compiles the applet's po/ folder into this one on installation.
+        Gettext.bindtextdomain(UUID, GLib.get_home_dir() + '/.local/share/locale');
     }
     export function _(text: string): string { return Gettext.dgettext(UUID, text); }
     export function plural(one: string, many: string, n: number): string {

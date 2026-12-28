@@ -330,45 +330,49 @@ function dndTray(env) {
     return tray;
 }
 
-test('notifications discarded by Do not disturb are kept in the center, like GNOME, and can be dismissed', () => {
-    const env = environment(), tray = dndTray(env), api = env.context.imports.ui.messageTray;
+test('Do not disturb keeps a copy from applications already seen, and Cinnamon stays untouched', () => {
+    const env = environment(), tray = dndTray(env), api = env.context.imports.ui.messageTray, add = tray.add;
     const early = new api.SystemNotificationSource('Mail'); tray.add(early); // exists before the applet
     const app = env.applet(); app.menu.open(); env.flush();
     const service = app.services.notifications;
+    assert.equal(tray.add, add, 'no Cinnamon function is replaced');
+    // An application first seen later is followed from its first archived notification on.
+    const late = new api.SystemNotificationSource('Battery'); tray.add(late);
+    const shown = new api.Notification(late, 'Battery low', ''); late.notify(shown); tray.emit('notify-applet-update', shown); env.flush();
+    assert.equal(service.count, 1);
     tray._notificationsEnabled = false;
     early.notify(new api.Notification(early, 'New message', 'From a colleague')); env.flush();
-    const late = new api.SystemNotificationSource('Battery'); tray.add(late); // a source created later
     const critical = new api.Notification(late, 'Battery critically low', 'Plug in now'); critical.setUrgency(3);
     late.notify(critical); env.flush();
     assert.equal(critical._destroyed, true, 'Cinnamon still decides: nothing is shown during Do not disturb');
-    assert.equal(service.count, 2);
+    assert.equal(service.count, 3);
     assert.equal(service.important, true, 'a critical one raises the warning mark');
-    const items = service.items;
+    const copies = () => service.items.filter(i => i.title !== 'Battery low');
+    const items = copies();
     assert.deepEqual(JSON.parse(JSON.stringify(items.map(i => [i.source, i.title, i.body, i.activatable, i.actions.length]))),
         [['Battery', 'Battery critically low', 'Plug in now', false, 0], ['Mail', 'New message', 'From a colleague', false, 0]]);
     app.view.show('notifications'); env.flush();
-    assert.equal(app.view.notificationCenter.rows.size, 2);
+    assert.equal(app.view.notificationCenter.rows.size, 3);
     // With notifications enabled again the tray shows them itself: no copy is kept.
     tray._notificationsEnabled = true;
     early.notify(new api.Notification(early, 'Shown normally', '')); env.flush();
-    assert.equal(service.count, 2);
+    assert.equal(service.count, 3);
     service.dismiss(items[0].id); env.flush();
-    assert.deepEqual(JSON.parse(JSON.stringify(service.items.map(i => i.title))), ['New message']);
+    assert.deepEqual(JSON.parse(JSON.stringify(copies().map(i => i.title))), ['New message']);
     service.clear(); env.flush();
     assert.equal(service.count, 0);
     app.on_applet_removed_from_panel(); env.flush();
+    assert.equal(late.signals.size, 1, 'only the tray\'s own handler remains');
 });
 
-test('kept copies survive an applet reload and the tray is handed back untouched', () => {
-    const env = environment(), tray = dndTray(env), api = env.context.imports.ui.messageTray, add = tray.add;
+test('kept copies survive an applet reload and every signal is released', () => {
+    const env = environment(), tray = dndTray(env), api = env.context.imports.ui.messageTray;
     const source = new api.SystemNotificationSource('Chat'); tray.add(source);
     let service = new env.CC.NotificationsService(); env.flush();
-    assert.notEqual(tray.add, add, 'new sources are watched');
     tray._notificationsEnabled = false;
     source.notify(new api.Notification(source, 'Ping', 'Hello')); env.flush();
     assert.equal(service.count, 1);
     service.destroy(); env.flush();
-    assert.equal(tray.add, add, 'the tray method is restored');
     assert.equal(source.signals.size, 1, 'only the tray\'s own handler remains');
     service = new env.CC.NotificationsService(); env.flush();
     assert.deepEqual(JSON.parse(JSON.stringify(service.items.map(i => i.title))), ['Ping'], 'session memory, never written to disk');

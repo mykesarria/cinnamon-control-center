@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,7 +14,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from i18n import read_po, compile_mo, extract, validate
+from i18n import read_po, compile_mo, extract, template, validate
 from manage import Manager, UUID, refuse_loaded_applet
 
 
@@ -33,8 +34,44 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(svg.attrib['viewBox'], '0 0 16 16')
         self.assertIn(relative, json.loads((ROOT / 'build/file-hashes.json').read_text()))
 
+    def test_package_follows_the_cinnamon_spices_layout(self):
+        package = ROOT / 'dist' / UUID
+        # Cinnamon compiles po/ into ~/.local/share/locale on installation and rejects compiled catalogs.
+        self.assertEqual([p.name for p in package.rglob('*.mo')], [])
+        self.assertEqual({p.name for p in (package / 'po').iterdir()},
+                         {UUID + '.pot', 'en.po', 'es.po', 'pt.po', 'pt_BR.po'})
+        metadata = json.loads((package / 'metadata.json').read_text())
+        self.assertEqual({'icon', 'dangerous', 'last-edited', 'max-instances'} & set(metadata), {'max-instances'})
+        data = (package / 'icon.png').read_bytes()
+        self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
+        width, height = int.from_bytes(data[16:20], 'big'), int.from_bytes(data[20:24], 'big')
+        self.assertEqual(width, height)
+
+    def test_every_reader_of_translations_uses_the_folder_cinnamon_fills(self):
+        package = ROOT / 'dist' / UUID
+        self.assertIn("GLib.get_home_dir() + '/.local/share/locale'", (package / 'applet.js').read_text())
+        for name in ('order-settings.py', 'custom-settings.py'):
+            self.assertIn("Path.home() / '.local/share/locale'", (package / name).read_text(), name)
+
 
 class CatalogTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('msgfmt'), 'gettext is not installed')
+    def test_msgfmt_accepts_every_catalog_without_warnings(self):
+        # The Cinnamon Spices validator rejects a catalog on any msgfmt message.
+        for path in sorted((ROOT / 'dist' / UUID / 'po').iterdir()):
+            with self.subTest(catalog=path.name):
+                result = subprocess.run(['msgfmt', '-c', str(path), '-o', os.devnull], capture_output=True, text=True)
+                self.assertEqual((result.returncode, result.stderr), (0, ''))
+
+    def test_template_lists_exactly_the_current_messages(self):
+        self.assertEqual((ROOT / 'po/control-center.pot').read_text(), template(ROOT))
+
+    def test_messages_in_double_quotes_are_extracted(self):
+        self.assertIn("Shell syntax is not supported. Use sh -c '…' for that.", extract(ROOT))
+
+    def test_the_development_warning_is_gone_from_preferences_and_catalogs(self):
+        for path in [ROOT / 'package/settings-schema.json', *(ROOT / 'po').iterdir()]:
+            self.assertNotIn('Development alpha', path.read_text(), path.name)
     def test_preferences_layout_is_translatable_and_covers_every_control_once(self):
         schema = json.loads((ROOT / 'package/settings-schema.json').read_text())
         layout = schema['preferences-layout']

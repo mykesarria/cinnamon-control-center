@@ -423,7 +423,9 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
     const colorProxy = new Proxy({ NightLightActive: false, DisabledUntilTomorrow: false });
     colorProxy.get_name_owner = () => ':color';
     const sessionProxy = new Proxy({}, '/org/gnome/SessionManager');
-    const screenSaverProxy = new Proxy({}, '/org/cinnamon/ScreenSaver');
+    const screenSaverProxy = Object.assign(new Proxy({}, '/org/cinnamon/ScreenSaver'),
+        { g_name: 'org.cinnamon.ScreenSaver', g_object_path: '/org/cinnamon/ScreenSaver', g_interface_name: 'org.cinnamon.ScreenSaver' });
+    const screenSaverProxies = [];
     const activatableServices = ['org.cinnamon.ScreenSaver'];
     const btDevice = new Proxy({ Paired: true, Connected: false, Blocked: false, Alias: 'Test headset' }, '/org/bluez/hci0/dev_test');
     const objects = bluetooth ? [
@@ -650,7 +652,7 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
                                 name === 'org.blueman.Applet' ? bluemanProxy :
                                 name === 'org.cinnamon.SettingsDaemon.Color' ? colorProxy :
                                 name === 'org.gnome.SessionManager' ? sessionProxy :
-                                name === 'org.cinnamon.ScreenSaver' ? screenSaverProxy :
+                                name === 'org.cinnamon.ScreenSaver' ? assert.fail('Cinnamon supplies the screensaver proxy') :
                                 name === 'net.hadess.PowerProfiles' ? legacyPowerProfilesProxy :
                                 name === 'org.freedesktop.UPower.PowerProfiles' ? modernPowerProfilesProxy :
                                 name === 'org.mpris.MediaPlayer2.Player' ? mediaProxy :
@@ -705,7 +707,8 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
             byteArray: { toString: value => String(value) },
             gettext: { bindtextdomain() {}, dgettext: (_, text) => text, dngettext: (_, one, many, n) => n === 1 ? one : many },
             mainloop: { timeout_add(ms, fn) { const id = ++timerId; const callback = () => fn(); callback.due = virtualTime + ms; timers.set(id, callback); return id; }, source_remove(id) { timers.delete(id); } },
-            misc: { util: { trySpawn: argv => launched.push([...argv]) } },
+            misc: { util: { trySpawn: argv => launched.push([...argv]) },
+                screenSaver: { ScreenSaverProxy: function () { screenSaverProxies.push(screenSaverProxy); return screenSaverProxy; } } },
             ui: { applet: { Applet, AppletPopupMenu: Menu, AllowedLayout: { BOTH: 3 } },
                 popupMenu: { PopupMenu: Menu, PopupMenuManager: class { addMenu() {} }, Switch: NativeSwitch }, slider: { Slider }, settings: { AppletSettings },
                 tooltips: { Tooltip: class {
@@ -758,7 +761,7 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
     }
     return { context, CC: context.CC, eases, files, fileInfos, spawned, applet, flush, advance, now: () => virtualTime, timers, queue, calls, settingsWrites, launched, sink, source, sinks, client,
         Proxy, upowerProxy, powerDeviceProxies, screenProxy, keyboardProxy, keyboardStates, keyboardProxies, backlightValues, keyboardState,
-        devices, adapter, btDevice, manager, batteryProxy, bluemanProxy, colorProxy, sessionProxy, screenSaverProxy, activatableServices, powerProfilesProxy, modernPowerProfilesProxy, legacyPowerProfilesProxy, booleans, writable, strings, doubles, processEnvironment, monitor, hotkeys, Actor, GObject, logs, mediaProxy, mediaRootProxy, desktopApps, desktopLookups, subprocessCalls, subscriptions, artLoads, notifications, trayNotifications, stSettings,
+        devices, adapter, btDevice, manager, batteryProxy, bluemanProxy, colorProxy, sessionProxy, screenSaverProxy, screenSaverProxies, activatableServices, powerProfilesProxy, modernPowerProfilesProxy, legacyPowerProfilesProxy, booleans, writable, strings, doubles, processEnvironment, monitor, hotkeys, Actor, GObject, logs, mediaProxy, mediaRootProxy, desktopApps, desktopLookups, subprocessCalls, subscriptions, artLoads, notifications, trayNotifications, stSettings,
         displayData, displayManager, displayProxy, displaySwitches, tooltips };
 }
 module.exports = { environment, root };

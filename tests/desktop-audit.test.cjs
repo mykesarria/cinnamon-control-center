@@ -92,16 +92,15 @@ test('session controls track live owners and screensaver D-Bus activation withou
     service.destroy(); assert.equal(env.subscriptions.size, 0);
 });
 
-test('Lock delegates configured screen-lock preferences to native helpers and respects unsupported sessions', t => {
-    const { env, service } = fixture(t), GLib = env.context.imports.gi.GLib;
+test('Lock follows the away message and custom locker of Cinnamon 6.6 without its command-line tool', t => {
+    const { env, service } = fixture(t);
+    assert.equal(env.screenSaverProxies.length, 1, 'one proxy, supplied by Cinnamon');
     env.strings['custom-screensaver-command'] = 'private-locker --private-argument';
-    service.lock(); assert.deepEqual(env.launched, [['cinnamon-screensaver-command', '--lock']]);
+    service.lock(); assert.deepEqual(env.launched, [['private-locker', '--private-argument']], 'started as Cinnamon does, without a shell');
     assert.ok(env.logs.every(log => !log.includes('private-')));
     env.booleans['ask-for-away-message'] = true; service.lock();
     assert.deepEqual(env.launched.at(-1), ['cinnamon-screensaver-lock-dialog']);
-    GLib.find_program_in_path = name => name !== 'cinnamon-screensaver-command';
-    assert.equal(service.canLock, false); service.lock(); assert.equal(env.launched.length, 2);
-    GLib.find_program_in_path = () => true; env.processEnvironment.XDG_SESSION_TYPE = 'wayland';
+    env.processEnvironment.XDG_SESSION_TYPE = 'wayland';
     assert.equal(service.canLock, false); service.lock(); assert.equal(env.launched.length, 2);
     env.strings['custom-screensaver-command'] = ''; env.booleans['ask-for-away-message'] = false;
     assert.equal(service.canLock, true, 'a live compatible D-Bus owner remains usable on Wayland');
@@ -111,10 +110,29 @@ test('Lock delegates configured screen-lock preferences to native helpers and re
     assert.equal(service.canLock, false);
 });
 
+test('Lock is unavailable with an unreadable custom locker, or an away message and no screensaver to receive it', t => {
+    const { env, service } = fixture(t);
+    env.strings['custom-screensaver-command'] = 'private-locker "unclosed';
+    assert.equal(service.canLock, false); service.lock(); assert.deepEqual(env.launched, []);
+    env.strings['custom-screensaver-command'] = ''; env.booleans['ask-for-away-message'] = true;
+    assert.equal(service.canLock, true);
+    env.screenSaverProxy.g_name_owner = null; env.activatableServices.length = 0;
+    for (const callback of env.subscriptions.values()) if (callback.iface === 'org.freedesktop.DBus') callback();
+    env.flush(); assert.equal(service.canLock, false);
+});
+
+test('a Cinnamon without its screensaver module keeps the other session buttons', () => {
+    const env = environment(); env.context.imports.misc.screenSaver = undefined;
+    const service = new env.CC.DesktopService(); env.flush();
+    assert.equal(service.canLock, false); assert.equal(service.canLogout, true); assert.equal(service.canPowerDialog, true);
+    service.destroy(); env.flush();
+});
+
 test('Cinnamon 6.8 locks through its own controller, which knows the away message, the custom locker and Wayland', () => {
     const env = environment(), locks = [];
     const controller = env.context.imports.ui.main.screensaverController = { lockScreen(...args) { assert.equal(this, controller); locks.push(args); } };
     const service = new env.CC.DesktopService(); env.flush();
+    assert.equal(env.screenSaverProxies.length, 0, 'the older proxy is not created');
     env.processEnvironment.XDG_SESSION_TYPE = 'wayland'; env.screenSaverProxy.g_name_owner = null; env.activatableServices.length = 0;
     env.strings['custom-screensaver-command'] = 'private-locker'; env.booleans['ask-for-away-message'] = true;
     env.context.imports.gi.GLib.find_program_in_path = () => null;

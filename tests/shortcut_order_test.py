@@ -1,10 +1,12 @@
 """Exercise the native preferences widget with a temporary settings file."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 CINNAMON_BIN = Path('/usr/share/cinnamon/cinnamon-settings/bin')
@@ -26,7 +28,8 @@ class ShortcutOrderTests(unittest.TestCase):
         from JsonSettingsWidgets import JSONSettingsHandler
         spec = importlib.util.spec_from_file_location('order_settings', ROOT / 'package/order-settings.py')
         module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        with patch.dict(os.environ, {'LANGUAGE': 'C'}):  # independent of the catalogs installed here
+            spec.loader.exec_module(module)
         schema = json.loads((ROOT / 'package/settings-schema.json').read_text())
         defaults = schema['shortcut-order']['default']
         data = {key: {**value, 'value': value['default']} for key, value in schema.items() if 'default' in value}

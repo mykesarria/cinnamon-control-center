@@ -129,14 +129,15 @@ class Manager:
         if meta.get('uuid') != UUID:
             raise ValueError('Package UUID mismatch')
         required = ['applet.js', 'settings-schema.json', 'stylesheet.css']
-        required += [f'locale/{lang}/LC_MESSAGES/{UUID}.mo' for lang in LANGUAGES]
-        if not all((source / relative).is_file() for relative in required):
+        # Compiled catalogs sit next to the package, which carries only their sources.
+        catalogs = {lang: source.parent / 'locale' / lang / 'LC_MESSAGES' / (UUID + '.mo') for lang in LANGUAGES}
+        if not all(path.is_file() for path in [*(source / relative for relative in required), *catalogs.values()]):
             raise ValueError('Incomplete package; run npm run build first')
         backup = self.snapshot('before-install')
         try:
             self.replace_target(source, self.paths['applet'])
             for lang in LANGUAGES:
-                self.replace_target(source / 'locale' / lang / 'LC_MESSAGES' / (UUID + '.mo'), self.paths['locale-' + lang])
+                self.replace_target(catalogs[lang], self.paths['locale-' + lang])
         except BaseException:
             self.restore(backup)
             raise

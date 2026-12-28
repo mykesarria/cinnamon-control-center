@@ -39,21 +39,26 @@ namespace CC {
             this.connectSessionServices();
         }
         private connectSessionServices(): void {
-            for (const [name, path] of [['org.gnome.SessionManager', '/org/gnome/SessionManager'],
-                ['org.cinnamon.ScreenSaver', '/org/cinnamon/ScreenSaver']]) {
-                try {
-                    Gio.DBusProxy.new_for_bus(Gio.BusType.SESSION, Gio.DBusProxyFlags.DO_NOT_AUTO_START,
-                        null, name, path, name, this.scope.cancellable, (_source: Native, result: Native) => {
-                            let proxy: Native;
-                            try { proxy = Gio.DBusProxy.new_for_bus_finish(result); } catch (_error) { return; }
-                            if (!this.scope.alive) return;
-                            if (name === 'org.gnome.SessionManager') this.sessionProxy = proxy;
-                            else this.screenSaverProxy = proxy;
-                            this.scope.connect(proxy, 'notify::g-name-owner', () => this.changed());
-                            this.changed();
-                        });
-                } catch (_error) { /* Session services can be unavailable. */ }
-            }
+            try {
+                Gio.DBusProxy.new_for_bus(Gio.BusType.SESSION, Gio.DBusProxyFlags.DO_NOT_AUTO_START, null,
+                    'org.gnome.SessionManager', '/org/gnome/SessionManager', 'org.gnome.SessionManager',
+                    this.scope.cancellable, (_source: Native, result: Native) => {
+                        let proxy: Native;
+                        try { proxy = Gio.DBusProxy.new_for_bus_finish(result); } catch (_error) { return; }
+                        if (!this.scope.alive) return;
+                        this.sessionProxy = proxy;
+                        this.scope.connect(proxy, 'notify::g-name-owner', () => this.changed());
+                        this.changed();
+                    });
+            } catch (_error) { /* Session services can be unavailable. */ }
+            if (!this.lockController) this.connectScreenSaver();
+        }
+        /** Before Cinnamon 6.8 the lock screen is a separate service, reached through Cinnamon's own proxy. */
+        private connectScreenSaver(): void {
+            try {
+                this.screenSaverProxy = imports.misc.screenSaver.ScreenSaverProxy();
+                this.scope.connect(this.screenSaverProxy, 'notify::g-name-owner', () => this.changed());
+            } catch (_error) { this.screenSaverProxy = null; return; }
             try {
                 const id = Gio.DBus.session.signal_subscribe('org.freedesktop.DBus', 'org.freedesktop.DBus',
                     'ActivatableServicesChanged', '/org/freedesktop/DBus', null, Gio.DBusSignalFlags.NONE,
@@ -68,7 +73,7 @@ namespace CC {
                 'org.freedesktop.DBus', 'ListActivatableNames', null, this.scope, (result, error) => {
                     if (generation !== this.activationGeneration) return;
                     this.screenSaverActivatable = !error && Array.isArray(result?.[0]) &&
-                        result[0].includes('org.cinnamon.ScreenSaver');
+                        result[0].includes(this.screenSaverProxy.g_name);
                     this.changed();
                 }, 5000);
         }
@@ -133,11 +138,18 @@ namespace CC {
         get canToggleNightLight(): boolean { return this.scope.alive && this.hasNightLight && this.color.is_writable('night-light-enabled'); }
         get nightEnabled(): boolean { return this.hasNightLight && this.color.get_boolean('night-light-enabled'); }
         private restricted(key: string): boolean { return hasKey(this.lockdown, key) && this.lockdown.get_boolean(key); }
-        private get lockHelper(): string | null {
-            if (hasKey(this.screensaver, 'ask-for-away-message') && this.screensaver.get_boolean('ask-for-away-message'))
-                return 'cinnamon-screensaver-lock-dialog';
-            return hasKey(this.screensaver, 'custom-screensaver-command') &&
-                this.screensaver.get_string('custom-screensaver-command').trim() ? 'cinnamon-screensaver-command' : null;
+        private get asksAwayMessage(): boolean {
+            return hasKey(this.screensaver, 'ask-for-away-message') && this.screensaver.get_boolean('ask-for-away-message');
+        }
+        /** The locker chosen in Cinnamon's settings: null without one, empty when it cannot be read. */
+        private get customLocker(): string[] | null {
+            const command = hasKey(this.screensaver, 'custom-screensaver-command') ?
+                this.screensaver.get_string('custom-screensaver-command').trim() : '';
+            if (!command) return null;
+            try {
+                const [ok, argv] = GLib.shell_parse_argv(command);
+                return ok ? argv.map(String) : [];
+            } catch (_error) { return []; }
         }
         /** Cinnamon 6.8+ locks by itself, on Wayland too, and applies the away message and the custom locker. */
         private get lockController(): Native {
@@ -147,11 +159,11 @@ namespace CC {
         get canLock(): boolean {
             if (!this.scope.alive || this.restricted('disable-lock-screen')) return false;
             if (this.lockController) return true;
-            const helper = this.lockHelper, owner = proxyOwner(this.screenSaverProxy);
+            const away = this.asksAwayMessage, custom = this.customLocker, owner = proxyOwner(this.screenSaverProxy);
             // Cinnamon's helper/activation wrapper rejects Wayland; an existing compatible service can still work.
-            if (GLib.getenv('XDG_SESSION_TYPE') === 'wayland' && (helper || !owner)) return false;
-            return helper ? Boolean(optionalTool(helper) && optionalTool('cinnamon-screensaver-command')) :
-                Boolean(owner || this.screenSaverActivatable);
+            if (GLib.getenv('XDG_SESSION_TYPE') === 'wayland' && (away || custom || !owner)) return false;
+            if (custom && !away) return custom.length > 0;
+            return Boolean(owner || this.screenSaverActivatable) && (!away || Boolean(optionalTool('cinnamon-screensaver-lock-dialog')));
         }
         get canLogout(): boolean { return this.scope.alive && !this.restricted('disable-log-out') && Boolean(proxyOwner(this.sessionProxy)); }
         get canPowerDialog(): boolean { return this.scope.alive && Boolean(proxyOwner(this.sessionProxy)); }
@@ -173,7 +185,7 @@ namespace CC {
         }
         lock(): void {
             if (this.busy || !this.canLock || !this.begin('screen lock')) return;
-            const controller = this.lockController, helper = this.lockHelper;
+            const controller = this.lockController, helper = this.asksAwayMessage ? ['cinnamon-screensaver-lock-dialog'] : this.customLocker;
             if (controller) {
                 let failure: unknown = null;
                 try { controller.lockScreen(true); } catch (error) { failure = error; }
@@ -181,11 +193,12 @@ namespace CC {
             }
             if (helper) {
                 let failure: unknown = null;
-                launch(helper === 'cinnamon-screensaver-command' ? [helper, '--lock'] : [helper], error => { failure = error; });
+                launch(helper, error => { failure = error; });
                 this.end('screen lock', failure); return;
             }
-            dbusCall(Gio.DBus.session, proxyOwner(this.screenSaverProxy) || 'org.cinnamon.ScreenSaver', '/org/cinnamon/ScreenSaver',
-                'org.cinnamon.ScreenSaver', 'Lock', new GLib.Variant('(s)', ['']), this.scope,
+            // The proxy's own LockRemote() refuses to start a service that is not running yet; a call by name starts it.
+            const proxy = this.screenSaverProxy;
+            dbusCall(Gio.DBus.session, proxyOwner(proxy) || proxy.g_name, proxy.g_object_path, proxy.g_interface_name, 'Lock', new GLib.Variant('(s)', ['']), this.scope,
                 (_result, error) => this.end('screen lock', error));
         }
         logout(): void {

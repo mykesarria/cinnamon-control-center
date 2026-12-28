@@ -3,15 +3,17 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def load_editor(test):
+def load_editor(test, language='C', home=None):
     native = Path('/usr/share/cinnamon/cinnamon-settings')
     if not native.exists():
         test.skipTest('Cinnamon is not installed')
@@ -25,8 +27,18 @@ def load_editor(test):
     sys.path.insert(0, str(native / 'bin'))
     spec = importlib.util.spec_from_file_location('custom_settings', ROOT / 'package/custom-settings.py')
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    # Labels must not depend on the catalogs installed by the person running the tests.
+    with patch.dict(os.environ, {'LANGUAGE': language, **({'HOME': str(home)} if home else {})}):
+        spec.loader.exec_module(module)
     return module
+
+
+class TranslationTests(unittest.TestCase):
+    def test_editor_reads_the_catalogs_cinnamon_installs_for_the_user(self):
+        with tempfile.TemporaryDirectory() as home:
+            shutil.copytree(ROOT / 'dist/locale', Path(home) / '.local/share/locale')
+            self.assertEqual(load_editor(self, 'es', home)._('Quick controls'), 'Controles rápidos')
+        self.assertEqual(load_editor(self)._('Quick controls'), 'Quick controls')
 
 
 class CommandCheckTests(unittest.TestCase):
@@ -98,24 +110,11 @@ class CommandCheckTests(unittest.TestCase):
 
 class CustomSettingsTests(unittest.TestCase):
     def test_native_editor_add_edit_visibility_order_and_removal(self):
-        native = Path('/usr/share/cinnamon/cinnamon-settings')
-        if not native.exists():
-            self.skipTest('Cinnamon is not installed')
-        try:
-            import gi
-            gi.require_version('Gtk', '3.0')
-            gi.require_version('XApp', '1.0')
-            from gi.repository import Gtk, GLib
-        except (ImportError, ValueError):
-            self.skipTest('GTK/XApp bindings are unavailable')
+        module = load_editor(self)
+        from gi.repository import Gtk, GLib
         if not Gtk.init_check()[0]:
             self.skipTest('A graphical display is required')
-        sys.path.insert(0, str(native))
-        sys.path.insert(0, str(native / 'bin'))
         from JsonSettingsWidgets import JSONSettingsHandler
-        spec = importlib.util.spec_from_file_location('custom_settings', ROOT / 'package/custom-settings.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
 
         def children(widget):
             yield widget

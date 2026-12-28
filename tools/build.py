@@ -6,7 +6,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
-from i18n import read_po, compile_mo, validate
+from i18n import read_po, compile_mo, template, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 UUID = 'control-center@cinnamon-dev'
@@ -27,18 +27,23 @@ def main() -> None:
     shutil.copytree(ROOT / 'package', destination, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
     shutil.copyfile(ROOT / 'build/applet.js', destination / 'applet.js')
     shutil.copyfile(ROOT / 'LICENSE', destination / 'LICENSE')
+    # The package carries only sources: Cinnamon compiles them. The local installer uses dist/locale.
+    locale = ROOT / 'dist/locale'
+    if locale.exists():
+        shutil.rmtree(locale)
+    sources = destination / 'po'
+    sources.mkdir()
+    (sources / (UUID + '.pot')).write_text(template(ROOT), encoding='utf-8')
     for language in ('en', 'pt_BR', 'es'):
         catalog = read_po(ROOT / 'po' / (language + '.po'))
         validate(ROOT, catalog)
-        output = destination / 'locale' / language / 'LC_MESSAGES' / (UUID + '.mo')
+        output = locale / language / 'LC_MESSAGES' / (UUID + '.mo')
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_bytes(compile_mo(catalog))
-        source = destination / 'po' / (language + '.po')
-        source.parent.mkdir(exist_ok=True)
-        shutil.copyfile(ROOT / 'po' / (language + '.po'), source)
+        shutil.copyfile(ROOT / 'po' / (language + '.po'), sources / (language + '.po'))
     # Language-level Portuguese fallback, with Brazilian terminology as agreed.
-    shutil.copytree(destination / 'locale/pt_BR', destination / 'locale/pt')
-    shutil.copyfile(ROOT / 'po/pt_BR.po', destination / 'po/pt.po')
+    shutil.copytree(locale / 'pt_BR', locale / 'pt')
+    shutil.copyfile(ROOT / 'po/pt_BR.po', sources / 'pt.po')
     files = {}
     for path in sorted(destination.rglob('*')):
         if path.is_file():

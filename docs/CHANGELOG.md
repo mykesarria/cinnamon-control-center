@@ -1,5 +1,13 @@
 # Em desenvolvimento — estados persistentes e revisão do player
 
+- **Regras do Cinnamon Spices (28/12/2026):** o pacote passa no `validate-spice` (faltam `info.json` e `screenshot.png`).
+  - O applet não substitui mais `Main.messageTray.add`. Com o Não perturbe ligado, a cópia só é guardada para um
+    aplicativo que ainda tenha um aviso no histórico: o Cinnamon apaga a origem junto com o último aviso e não anuncia
+    a nova. Os demais avisos recebidos nesse período se perdem, inclusive os críticos.
+  - Bloqueio no Cinnamon 6.6 pelo `ScreenSaverProxy` do próprio Cinnamon; o programa de bloqueio escolhido pelo usuário
+    é iniciado direto, sem `cinnamon-screensaver-command`. No 6.8 nada muda.
+  - Traduções lidas de `~/.local/share/locale`; o pacote leva só os `.po` e o `.pot`, agora gerado (faltavam 25 textos).
+  - `icon.png` próprio no lugar do campo `icon`; saiu o aviso de versão alfa das preferências.
 - **Programas auxiliares fora da animação (23/12/2026):** criar o processo de impressoras ou de monitores leva 20 a 40 ms
   no Dell e caía no meio da abertura da janela, e antes de a página Impressoras aparecer. Agora começam depois do
   movimento, e não começam se a janela ou a página já fechou. Impressoras: 105 → 87 ms de código, 1º quadro 152 → 121 ms.

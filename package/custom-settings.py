@@ -9,7 +9,7 @@ from gi.repository import Gtk, GLib, Gio, XApp, Pango
 from xapp.SettingsWidgets import SettingsWidget
 
 _ = gettext.translation('control-center@cinnamon-dev',
-    localedir=str(Path(__file__).parent / 'locale'), fallback=True).gettext
+    localedir=str(Path.home() / '.local/share/locale'), fallback=True).gettext
 
 
 # Custom buttons run as the desktop user, never through a shell. These checks mirror the

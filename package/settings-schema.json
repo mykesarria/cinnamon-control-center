@@ -84,8 +84,7 @@
             "type": "section",
             "title": "Availability",
             "keys": [
-                "availability-note",
-                "alpha-note"
+                "availability-note"
             ]
         },
         "size": {
@@ -347,10 +346,6 @@
     "availability-note": {
         "type": "label",
         "description": "Unavailable hardware is hidden automatically. Appearance follows the Cinnamon and icon themes."
-    },
-    "alpha-note": {
-        "type": "label",
-        "description": "Development alpha. Keep the original applets until the integrations have been validated on your system."
     },
     "show-wifi": {
         "type": "switch",

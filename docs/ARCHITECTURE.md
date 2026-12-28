@@ -339,9 +339,11 @@ The approved mockup is a layout reference, not a promise of pixel-identical outp
 ## Translation
 
 English source strings, en/pt_BR/es catalogs and pt fallback. Build extracts strings from
-source, metadata and settings, rejects missing translations and placeholder mismatches,
-and compiles standard MO files deterministically. Runtime uses the applet-local domain;
-the installer also provides user-local catalogs for Cinnamon's settings tool.
+source, metadata and settings and rejects missing translations and placeholder mismatches.
+The package carries only `po/` sources, as Cinnamon Spices requires: Cinnamon compiles them into
+`~/.local/share/locale`, the one folder read by the applet and by its preference widgets. Build also
+compiles MO files deterministically into `dist/locale`, which the local installer copies there.
+After changing a string, run `python3 tools/i18n.py` to update `po/control-center.pot`.
 
 ## Installation
 

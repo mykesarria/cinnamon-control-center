@@ -35,6 +35,7 @@ namespace CC {
         private serial = 0;
         private users = new Set<Native>();
         private integration: Scope | null = null;
+        private watched = new Set<Native>();
         private held: HeldNotification[] = [];
         revision = 0;
         private invalidate(): void { this.revision++; this.changed(); }
@@ -64,7 +65,8 @@ namespace CC {
             this.tray._controlCenterHeld = this.held;
             for (const record of this.held) this.serial = Math.max(this.serial, record.id);
             for (const notice of history) this.remember(notice);
-            this.watchDiscards(integration);
+            for (const source of [...(Array.isArray(this.tray._sources) ? this.tray._sources : []),
+                ...(Array.isArray(Main.notificationDaemon?._sources) ? Main.notificationDaemon._sources : [])]) this.watch(source);
             try {
                 for (const applet of imports.ui.appletManager.getRunningInstancesForUuid('notifications@cinnamon.org'))
                     for (const notice of applet.notifications || []) this.remember(notice);
@@ -74,42 +76,27 @@ namespace CC {
         }
         get available(): boolean { return this.ready && this.scope.alive; }
         /**
-         * Copy each new notification as it arrives (Source 'notification-added' comes before the
-         * tray decides), and keep the copy when the tray discarded it for Do not disturb.
+         * Copy each new notification of a source as it arrives ('notification-added' comes before the
+         * tray decides), and keep the copy when the tray discarded it for Do not disturb. Cinnamon does
+         * not announce new sources, so one is followed from its first archived notification on.
          */
-        private watchDiscards(integration: Scope): void {
-            const watched = new Set<Native>();
-            const watch = (source: Native): void => {
-                if (!source || watched.has(source) || typeof source.connect !== 'function' || source.isTransient) return;
-                watched.add(source);
-                let copy: { notice: Native; record: HeldNotification } | null = null;
-                integration.connect(source, 'notification-added', (_source, notice) => {
-                    copy = notice && !notice.isTransient ? { notice, record: this.snapshot(notice) } : null;
-                });
-                // Connected after the tray's own handler, so it runs once the tray has decided.
-                integration.connect(source, 'notify', (_source, notice) => {
-                    const pending = copy; copy = null;
-                    if (!pending || pending.notice !== notice || !notice._destroyed || this.tray._notificationsEnabled !== false) return;
-                    this.held.push({ ...pending.record, id: ++this.serial });
-                    if (this.held.length > 100) this.held.splice(0, this.held.length - 100);
-                    this.invalidate();
-                });
-                integration.connect(source, 'destroy', () => watched.delete(source));
-            };
-            const known = [...(Array.isArray(this.tray._sources) ? this.tray._sources : []),
-                ...(Array.isArray(Main.notificationDaemon?._sources) ? Main.notificationDaemon._sources : [])];
-            for (const source of known) watch(source);
-            // Sources created later (a new application) are handed to the tray's add().
-            const tray = this.tray, original = tray.add;
-            if (typeof original === 'function') {
-                const wrapper = function (this: Native, source: Native, ...rest: Native[]): Native {
-                    const result = original.call(this, source, ...rest);
-                    try { watch(source); } catch (error) { report('notification watch', error); }
-                    return result;
-                };
-                tray.add = wrapper;
-                integration.add(() => { if (tray.add === wrapper) tray.add = original; });
-            }
+        private watch(source: Native): void {
+            const integration = this.integration, watched = this.watched;
+            if (!integration || !source || watched.has(source) || typeof source.connect !== 'function' || source.isTransient) return;
+            watched.add(source);
+            let copy: { notice: Native; record: HeldNotification } | null = null;
+            integration.connect(source, 'notification-added', (_source, notice) => {
+                copy = notice && !notice.isTransient ? { notice, record: this.snapshot(notice) } : null;
+            });
+            // Connected after the tray's own handler, so it runs once the tray has decided.
+            integration.connect(source, 'notify', (_source, notice) => {
+                const pending = copy; copy = null;
+                if (!pending || pending.notice !== notice || !notice._destroyed || this.tray._notificationsEnabled !== false) return;
+                this.held.push({ ...pending.record, id: ++this.serial });
+                if (this.held.length > 100) this.held.splice(0, this.held.length - 100);
+                this.invalidate();
+            });
+            integration.connect(source, 'destroy', () => watched.delete(source));
         }
         private snapshot(notice: Native): HeldNotification {
             return { id: 0, source: cleanLabel(notice.source?.title, _('Notification')),
@@ -121,6 +108,7 @@ namespace CC {
         }
         private remember(notice: Native): void {
             if (!this.integration?.alive || !notice || notice._destroyed || notice.isTransient) return;
+            this.watch(notice.source);
             if (!this.records.has(notice)) {
                 const entry = { id: ++this.serial, scope: new Scope(), pending: false };
                 this.records.set(notice, entry);
@@ -223,7 +211,7 @@ namespace CC {
             if (Array.isArray(this.tray?._controlCenterNotifications))
                 this.tray._controlCenterNotifications = this.tray._controlCenterNotifications.filter(
                     (notice: Native) => notice && !notice._destroyed && !notice.isTransient);
-            this.integration?.destroy(); this.integration = null;
+            this.integration?.destroy(); this.integration = null; this.watched.clear();
             // The copies stay in the tray's session memory for the next instance or reload.
             this.held = [];
             this.invalidate();

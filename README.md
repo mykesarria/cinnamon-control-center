@@ -128,11 +128,11 @@ src/
     notifications.ts   central de notificações
 types/                 declarações mínimas das APIs GI/Cinnamon
 package/               metadata, schema de preferências, CSS e auxiliares Python
-po/                    catálogos Gettext (en, pt_BR, es) e modelo .pot
+po/                    catálogos Gettext (en, pt_BR, es) e modelo .pot (gerado por tools/i18n.py)
 tests/                 testes Node (ambiente GI simulado) e Python
 tools/                 build, traduções e instalação/restauração
 docs/                  arquitetura, testes, validação, changelog e auditorias
-verification/          evidências das validações (capturas, logs, roteiros)
+verification/simulation/  serviços simulados para testes; o resto da pasta são evidências locais, fora do Git
 build/, dist/          gerados pelo build (não editar)
 ```
 
