@@ -49,10 +49,10 @@ Data: 2026-10-27. Cinnamon 6.6.9/X11. Instalada, com preferências preservadas.
   idênticas, dispositivos e painel preservados. Cinquenta e dois valores de
   tradução instalados verificados em en/pt_BR/pt/es. Inibição temporária liberada.
 
-[Estado normal](../../verification/alpha109/normal.png) ·
-[Largura menor](../../verification/alpha109/width-320.png) ·
-[Texto extenso](../../verification/alpha109/long-text.png) ·
-[Estado vazio](../../verification/alpha109/empty.png).
+Estado normal (`verification/alpha109/normal.png`) ·
+Largura menor (`verification/alpha109/width-320.png`) ·
+Texto extenso (`verification/alpha109/long-text.png`) ·
+Estado vazio (`verification/alpha109/empty.png`).
 
 Backup: ~/.local/state/control-center/backups/20261027-180508-e7081efd.
 

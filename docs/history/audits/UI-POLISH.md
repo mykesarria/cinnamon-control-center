@@ -73,7 +73,7 @@ execução de bloquear/sair. Não houve conexão, impressão, montagem, ejeção
 mudança de energia para testar a interface. Estes resultados não certificam
 hardware ausente nem instalação/recarregamento da alpha.114.
 
-[Notificações em 320 px](../../verification/alpha114/normal-notifications-320.png)
-· [Fonte ampliada](../../verification/alpha114/large-notifications-320.png)
-· [Contador 99+](../../verification/alpha114/counter-99plus.png)
-· [Dica de configuração](../../verification/alpha114/tooltip-configure.png)
+Notificações em 320 px (`verification/alpha114/normal-notifications-320.png`)
+· Fonte ampliada (`verification/alpha114/large-notifications-320.png`)
+· Contador 99+ (`verification/alpha114/counter-99plus.png`)
+· Dica de configuração (`verification/alpha114/tooltip-configure.png`)

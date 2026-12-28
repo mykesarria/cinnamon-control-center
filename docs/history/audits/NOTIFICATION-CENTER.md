@@ -58,10 +58,10 @@ Data: 2026-10-27. Cinnamon 6.6.9/X11. Implementada e instalada.
 Evidências: verification/alpha108/check.log, notifications-unit.log,
 native-notifications.json, final-state.json, translations.json e final-session.log.
 
-[Cartão](../../verification/alpha108/normal.png) ·
-[Largura menor](../../verification/alpha108/width-320.png) ·
-[Texto extenso](../../verification/alpha108/long-text.png) ·
-[Estado vazio](../../verification/alpha108/empty.png).
+Cartão (`verification/alpha108/normal.png`) ·
+Largura menor (`verification/alpha108/width-320.png`) ·
+Texto extenso (`verification/alpha108/long-text.png`) ·
+Estado vazio (`verification/alpha108/empty.png`).
 
 Backup: ~/.local/state/control-center/backups/20261027-163036-3440917d.
 

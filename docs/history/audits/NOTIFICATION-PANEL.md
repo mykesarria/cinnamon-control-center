@@ -40,11 +40,11 @@ adicional. Ícones, tamanho e texto acompanham o tema e o painel do Cinnamon.
   sem novos erros JS/críticos. Backup:
   `~/.local/state/control-center/backups/20261030-202320-6a6fc541`.
 
-![Indicador no painel agrupado](../../verification/alpha112/panel-grouped.png)
+Indicador no painel agrupado (`verification/alpha112/panel-grouped.png`)
 
-![Indicador no painel compacto](../../verification/alpha112/panel-compact.png)
+Indicador no painel compacto (`verification/alpha112/panel-compact.png`)
 
-[Página de notificações](../../verification/alpha112/notification-layout.png).
+Página de notificações (`verification/alpha112/notification-layout.png`).
 
 Evidências em `verification/alpha112/`: `check.log`, `native-panel.json`,
 `final-install.json` e `final-state.json`. A primeira tentativa nativa falhou

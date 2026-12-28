@@ -2,7 +2,7 @@
 
 > Arquivo histórico. Até a alpha.120 o README acumulava as novidades de cada
 > versão; elas foram movidas para cá sem alterações. O registro oficial de
-> mudanças fica em [../CHANGELOG.md](../CHANGELOG.md). Links relativos abaixo
+> mudanças fica em [CHANGELOG-alpha.md](CHANGELOG-alpha.md). Links relativos abaixo
 > foram ajustados para a nova pasta.
 
 A alpha.120 reaproveita a preparação do menu entre aberturas e agrupa
@@ -24,13 +24,13 @@ A alpha.115 reduz o trabalho na abertura e reaproveita as medidas dos cartões.
 Consultas auxiliares começam depois do primeiro desenho; a fila de impressão
 respeita seu cache curto ao reabrir. O rodapé usa botões circulares com rótulos,
 e as ações de notificações têm altura e fonte iguais, sem esticar a largura.
-[Medições e verificações](../audits/OPENING-PERFORMANCE.md).
+[Medições e verificações](audits/OPENING-PERFORMANCE.md).
 
 A alpha.114 acrescenta dicas aos botões de ícone e às ações compactas de
 dispositivos. Na central de notificações, ações atualizam texto/ícone sem perder
 o foco; botões removidos ou indisponíveis devolvem a navegação ao cabeçalho da lista.
 O contador do sino reserva a largura completa, inclusive em 99+ e com fonte ampliada.
-[Correções e verificações](../audits/UI-POLISH.md).
+[Correções e verificações](audits/UI-POLISH.md).
 
 A alpha.113 aproxima porcentagem e contador dos respectivos ícones no painel:
 3 px dentro de cada par e 6 px entre indicadores diferentes.
@@ -38,41 +38,41 @@ A alpha.113 aproxima porcentagem e contador dos respectivos ícones no painel:
 A alpha.112 mostra sino e contador no painel quando há notificações no histórico.
 No modo compacto, substituem temporariamente o ícone da central; ao esvaziar,
 ele retorna. A opção Central de notificações também controla esse indicador.
-[Capturas e validação no Cinnamon](../audits/NOTIFICATION-PANEL.md).
+[Capturas e validação no Cinnamon](audits/NOTIFICATION-PANEL.md).
 
 A alpha.111 acrescenta a opção **Mais controles → Controles adicionais →
 Central de notificações**, ativada por padrão. Também reorganiza os avisos:
 título e mensagem acima, aplicativo e data/hora no rodapé.
-[Implementação e verificações](../audits/NOTIFICATION-PREFERENCE-TEXT.md).
+[Implementação e verificações](audits/NOTIFICATION-PREFERENCE-TEXT.md).
 
 A alpha.110 alinha data/hora no rodapé dos avisos e ordena o cabeçalho como
 notificações | bateria disponível | ajustes.
-[Capturas e validação](../audits/NOTIFICATION-DATETIME-HEADER.md).
+[Capturas e validação](audits/NOTIFICATION-DATETIME-HEADER.md).
 
 A alpha.109 integra o histórico à subpágina da central, restaura o sino,
 preserva os avisos ao clicar no texto e reduz atualizações redundantes.
-[Correções, capturas e limites da análise de CPU](../audits/NOTIFICATION-CENTER-FIXES.md).
+[Correções, capturas e limites da análise de CPU](audits/NOTIFICATION-CENTER-FIXES.md).
 
 A alpha.108 acrescenta uma central de notificações no sino do cabeçalho,
 com contador, avisos importantes, ações nativas e acesso ao Não perturbe.
-[Implementação e validação](../audits/NOTIFICATION-CENTER.md).
+[Implementação e validação](audits/NOTIFICATION-CENTER.md).
 
 A alpha.107 isola a montagem de mídias do processo do Cinnamon, acrescenta
 notificações de remoção segura e corrige alinhamento/nitidez dos tooltips.
-[Correções, traduções e validação](../audits/REMOVABLE-DEVICES-SAFETY.md).
+[Correções, traduções e validação](audits/REMOVABLE-DEVICES-SAFETY.md).
 
 A alpha.106 ajusta o corte das legendas, foco por mouse/teclado, cartão Ethernet
 sem cabo e seletores que viram legendas quando há apenas um dispositivo.
-[Correções e validação](../audits/INTERACTION-FIXES.md).
+[Correções e validação](audits/INTERACTION-FIXES.md).
 
-A alpha.105 concluiu a [auditoria visual e de responsividade](../audits/VISUAL-RESPONSIVENESS.md),
+A alpha.105 concluiu a [auditoria visual e de responsividade](audits/VISUAL-RESPONSIVENESS.md),
 com melhorias nos estados dos botões, áreas clicáveis, navegação, cartões e legendas.
 Foram aprovados 188 layouts,
 com estados de interação e navegação também conferidos no Cinnamon real.
 
 Na alpha.104, a validação integrada melhora rolagem em telas baixas, foco,
 textos e acessibilidade. As 32 capturas e verificações nativas estão resumidas
-no [relatório da fase 5](../audits/INTEGRATED-VALIDATION.md).
+no [relatório da fase 5](audits/INTEGRATED-VALIDATION.md).
 
 Na alpha.101, o indicador do microfone permanece no painel agrupado quando mutado,
 com ícone riscado e tooltip explícito. Níveis baixo/médio/alto e volume 0% seguem
@@ -341,7 +341,7 @@ por teclado. A interface de valor usa `St.GenericAccessible` somente quando essa
 fábrica é oferecida pelo ambiente; ela não existe no Cinnamon 6.6.9 conferido.
 A integração e o foco foram verificados com widgets temporários, sem alterar hardware. As APIs e os
 pacotes do sistema permanecem os existentes; controles sem suporte ficam ocultos.
-Consulte os resultados e limites em [VALIDATION.md](../VALIDATION.md).
+Consulte os resultados e limites em [VALIDATION.md](VALIDATION.md).
 
 ## Novidades da alpha.71 — ícones de bateria próximos de 100%
 
@@ -741,7 +741,7 @@ um texto opcional. Texto vazio mantém somente o ícone. Textos longos são abre
 no espaço disponível; o ícone permanece em 24 px e não desloca bateria ou ajustes.
 As páginas internas preservam seu botão Voltar e seus títulos.
 
-Validação adicional no notebook Dell Latitude 3450 do usuário, no perfil `myke`,
+Validação adicional no notebook Dell Latitude 3450 do usuário,
 com bateria e brilho nativo reais. Instalação e backup usam a home atual; nenhum
 caminho do antigo perfil é necessário para o funcionamento.
 
@@ -1012,7 +1012,7 @@ no applet nativo do Cinnamon, sem gerar alerta falso enquanto a conexão abre.
   religar conecta uma interface elegível. A página permite controlar as
   outras interfaces individualmente.
 
-Resultados e limites em [docs/VALIDATION.md](../VALIDATION.md).
+Resultados e limites em [docs/VALIDATION.md](VALIDATION.md).
 
 ## Novidades da alpha.17 — Ethernet, Wi-Fi e modos de energia
 
@@ -1031,7 +1031,7 @@ Resultados e limites em [docs/VALIDATION.md](../VALIDATION.md).
 - Se o NetworkManager estiver globalmente desligado, as páginas oferecem
   uma ação explícita para reativá-lo. O modo avião continua separado.
 
-Resultados e limites em [docs/VALIDATION.md](../VALIDATION.md).
+Resultados e limites em [docs/VALIDATION.md](VALIDATION.md).
 
 ## Novidades da alpha.16 — estados reais e contratos das APIs
 
@@ -1047,7 +1047,7 @@ Resultados e limites em [docs/VALIDATION.md](../VALIDATION.md).
   ações de sessão e foco por teclado durante atualizações do menu.
 - Versões de runtime, npm e pacote agora coincidem.
 
-Limites e resultados da revisão estão em [docs/VALIDATION.md](../VALIDATION.md).
+Limites e resultados da revisão estão em [docs/VALIDATION.md](VALIDATION.md).
 O modo avião guarda a restauração apenas durante a vida desta instância. Ao
 restaurar múltiplos adaptadores com Blueman, sua API liga todos antes de o
 applet desligar novamente os que estavam desligados; pode haver uma transição

@@ -1,22 +1,14 @@
-# Documentação
+# Documentation
 
-| Documento | Conteúdo |
+| Document | Content |
 | --- | --- |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Contratos de orquestração, organização do código, múltiplas instâncias, build, estados e apresentação (em inglês). |
-| [TESTING.md](TESTING.md) | Roteiro de testes por versão e o teste manual no Cinnamon. |
-| [VALIDATION.md](VALIDATION.md) | Registro das validações reais (instalação, capturas, medições) por versão. |
-| [API-SOURCES.md](API-SOURCES.md) | Fontes primárias das APIs consultadas (Cinnamon, Muffin, NetworkManager, BlueZ…). |
-| [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças, da versão mais recente para a mais antiga. |
-| [audits/](audits/) | Relatórios de auditoria por tema (rede, mídia, notificações, desempenho…). |
-| [history/](history/) | Arquivo histórico, como as notas de versão do antigo README. |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Which system service owns what, how the code is organized and why |
+| [TESTING.md](TESTING.md) | Automated tests, simulated services, live checks and the manual round before a release |
+| [CHANGELOG.md](CHANGELOG.md) | Changes that users notice, by published version |
+| [API-SOURCES.md](API-SOURCES.md) | Upstream documentation and sources consulted (partly in Portuguese) |
+| [history/](history/) | Development records up to alpha.120, in Portuguese, no longer updated |
 
-As evidências citadas pelos relatórios (capturas, logs e roteiros de medição)
-ficam em `verification/`, uma pasta por versão, só na máquina de desenvolvimento (fora do Git).
-
-Convenções:
-
-- Uma mudança de comportamento entra no CHANGELOG; uma validação real, no VALIDATION.
-- Auditorias novas vão em `audits/` com um nome em MAIÚSCULAS-COM-HIFENS.
-- Relatórios antigos citam caminhos de arquivo da época (por exemplo,
-  `src/ui/widgets.ts`, ou `tests/` antes da divisão por área); eles não são atualizados
-  depois das refatorações.
+`history/` has the detailed [changelog of the alpha versions](history/CHANGELOG-alpha.md), the
+[validation log](history/VALIDATION.md), the [test scripts by version](history/TESTING-alpha.md), the
+[old release notes](history/README-release-notes.md) and the [audit reports](history/audits/). They name files and
+folders as they were at the time. The evidence they cite, in `verification/`, is not in the repository.

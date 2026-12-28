@@ -1632,7 +1632,7 @@ test('a theme change made while the menu is closed shows the new accent, not the
 
 test('tile labels fill their text column, so a stale measured width never truncates them early', () => {
     // Muffin can report an earlier ellipsized width as the label's natural width; a START-aligned
-    // label is then allocated that width and stays cut ("SEMDES-2…" with room to spare).
+    // label is then allocated that width and stays cut ("Long-ne…" with room to spare).
     const env = environment({ wifi: true }); const app = env.applet(); app.menu.open(); env.flush();
     const FILL = env.context.imports.gi.Clutter.ActorAlign.FILL;
     for (const id of ['wifi', 'bluetooth']) {

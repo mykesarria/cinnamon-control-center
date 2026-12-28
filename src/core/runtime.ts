@@ -38,7 +38,7 @@ namespace CC {
     export function clearMutedIcons(): void { mutedIcons.clear(); }
 
     /** Small state that must survive Cinnamon restarts and new logins, shared by all instances.
-     *  Holds no personal identifiers (no SSIDs, MACs or names), only flags and object paths. */
+     *  Holds flags, object paths and the node names of muted microphones; never network names or secrets. */
     export class SessionState {
         private static cache: Record<string, unknown> | null = null;
         static path(): string {

@@ -1,5 +1,8 @@
 # Architecture and deliberate boundaries
 
+For contributors: which system service owns what, how the code is organized, and why the
+less obvious choices were made. For what the applet does, see the [README](../README.md).
+
 ## Orchestration contracts
 
 Capability comes from the installed service and current device, independently
@@ -20,6 +23,7 @@ No additional driver, secret agent, RGB protocol or background daemon is install
 | External displays | Existing ddcutil and discovered VCP range; no writes while discovery can replace the bus list, and no non-finite values. |
 | Display layout | Physical displays from Muffin DisplayConfig.GetCurrentState, asynchronously through the checked bus owner. Projection uses advertised MonitorManager switch_config enums and its lid policy; no xrandr scripts, generated layouts or saved monitor files. Persistent arrangement stays in cinnamon-settings display. |
 | Printing | Discover installed Python/CLI clients without contacting the server. Read CUPS state on demand/events and open the installed printer manager for changes. |
+| Notifications | Adapt Cinnamon's own archive; its actors stay owned by Cinnamon. Contents live in session memory only and are never written to disk. |
 | Desktop / session / media | Existing GSettings keys and writability signals, native session dialogs, MPRIS players. User confirmation and service authorization remain with the OS. |
 
 Charge-limit actions require both ChargeThresholdSupported and a uint32
@@ -49,8 +53,8 @@ it contains one output. No hardware association is inferred between DDC buses
 and physical display connectors.
 Display state is independent of DDC brightness discovery, including inactive
 connected outputs. Late replies from an older snapshot/owner are discarded.
-The validation log distinguishes simulation from physical checks. Full connection
-restore state remains session-local; device autoconnect flags are never written.
+Existing connection profiles and device autoconnect flags are never edited. A new
+Wi-Fi profile is private to the user and leaves its secrets to the session agent.
 
 Level controls retain Cinnamon's native slider, keyboard handling and drawing.
 Their accessible names include the live value and muted state. Atk.Value is
@@ -69,29 +73,26 @@ desktop entries supply source icons, with no site guesses or favicon requests.
 See the [MPRIS root interface](https://specifications.freedesktop.org/mpris/latest/Media_Player.html)
 and [GIO proxy flags](https://docs.gtk.org/gio/flags.DBusProxyFlags.html).
 
-Home faders share title, value, slider, icon and picker row heights. Audio output
-and input share one card; the row follows the page edges. A single control uses
-a horizontal layout with a static title icon, trailing device picker and the value
-at the end of the slider row. Its empty footer is removed. Narrow widths paginate
-audio and brightness groups instead of stacking horizontal sliders. Page dots and
-arrows reuse the quick-control styles and keyboard focus handling. A very narrow
-viewport reduces each group to one control per page. Brightness pages contain at most two controls from the same
-group; native and DDC groups never share a page. Only the brightness card may
-scroll vertically if height is constrained; keyboard focus reveals its controls.
-A compact audio picker replaces the faders in the same area, without reserving
-their previous height. Pointer return clears stale hover and focuses the content;
-keyboard return restores visible focus to the selector. The selector below native
-brightness opens a dedicated external subpage, with the same back/title header as
-the audio pickers. Audio and native faders stay hidden until Back or Escape returns
-to the main controls. Without visible native brightness, ready DDC
-faders appear directly with passive model captions. Power.Screen exposes one
-shared percentage on the installed Cinnamon, not a per-display enumeration;
-physical display metadata never creates additional brightness controls.
+Home levels share title, value, slider, icon and picker rows. Several levels stand as
+vertical columns; a single one is laid out horizontally. This is deliberate: a stack of
+same-direction bars reads as endless controls, worse with the media player above it.
+Audio output and input share one card; brightness has its own. Narrow widths paginate
+the two groups instead of stacking them, down to one level per page, and native and DDC
+brightness never share a page. Page dots and arrows reuse the tile pager's styles and
+keyboard focus handling. The brightness card never scrolls by itself.
+
+A compact device list replaces the levels in the same area, with a back/title header.
+Pointer return clears stale hover and focuses the content; keyboard return restores
+visible focus to the selector. The selector below native brightness opens a page with
+the external monitors. Without visible native brightness, ready DDC levels appear
+directly, captioned with the monitor name. Power.Screen exposes one shared percentage,
+not a per-display enumeration; physical display metadata never creates more levels.
+
 Microphone gain and server mute are separate values. Zero gain uses the quiet
 input icon and an explicit percentage; the toggle continues to report the actual
 mute flag. Neither rendering nor a gain change writes a microphone mute value.
-The media footer reserves the artwork column only when that image is alongside
-the controls; elapsed time and the source/duration group remain separate.
+The applet remembers which microphones the user left muted and mutes them again when
+the sound server forgets it at login; it never unmutes one by itself.
 
 ## Multiple instances
 
@@ -156,7 +157,7 @@ layer that extends it.
 | `ControlCenterView` | `ui/view/state.ts` (all fields, constructor parameters) → `layout.ts` (geometry, tile pages, scrolling) → `home.ts` (header, media, levels) → `detail.ts` (detail pages, network, monitors) → `builder.ts` (actor tree, signals) → `ui/control-center.ts` (constructor, navigation, `refresh`, `destroy`) |
 | `NetworkService` | `services/network/state.ts` (fields, power, attempts) → `rows.ts` (UI read models, simple toggles) → `services/network.ts` (client, refresh, scans, activation) |
 
-Shared widgets live in `ui/widgets/` (`base`, `buttons`, `levels`, `lists`). Keep
+Shared widgets live in `ui/widgets/` (`base`, `motion`, `buttons`, `levels`, `lists`). Keep
 new fields in the `state` layer, in initialization order, and put a method in the
 lowest layer that owns its concern.
 
@@ -164,38 +165,52 @@ lowest layer that owns its concern.
 Device/view states, callbacks and service contracts are typed in the application layer.
 The tests deliberately emulate part of GI and St; they cannot validate GI ABI or rendering.
 
-Popup preparation runs before the native open: reset home controls, apply theme,
-fit and render cached state once while hidden. Auxiliary reads start in a one-shot
-callback after the first paint; closing cancels a pending callback. Reopening the
-home page respects the printer service's 15-second cache, while list entry, manual
-refresh and CUPS events still force fresh data. Native open handles menu ownership,
-stacking and signals without its slide; a single 120 ms opacity transition reveals
-the whole popup when Cinnamon menu effects and animations are enabled. Interrupted
-closes are cancelled and their fixed geometry is cleared before preparing again.
-Unchanged fitting retains grid children; column/control changes still reflow.
-Optional service reads remain asynchronous after opening.
+### Opening the popup
+
+St works out a widget's style when it is first shown, which cost up to 0.6 s on the first
+opening after a login on a slow PC. Three seconds after loading (or after a theme change
+while closed) the home is prepared in slices of at most 6 ms, so that opening finds it ready.
+
+Preparation runs before the native open: reset the home, apply the theme if it changed,
+fit and render cached state. Unchanged fitting keeps the grid children and restyles nothing.
+Native open handles menu ownership, stacking and signals without its slide; one 120 ms
+opacity transition reveals the popup when Cinnamon's menu effects and animations are on.
+Interrupted closes are cancelled and their fixed geometry cleared before preparing again.
+
+Auxiliary reads start after the first paint, and the ones that create a process (printers,
+`ddcutil`) 150 ms later, after the fade; closing cancels them. Reopening respects the printer
+service's 15-second cache; the printer page, manual refresh and CUPS events force fresh data.
+Pages slide in over 180 ms, changing only opacity and translation, and slow work for a page
+waits for that motion. Long Wi-Fi lists are built progressively, and access point changes
+are grouped into one update per 250 ms. The stage is listened to only while the popup is open.
+
+### Size and scrolling
 
 Popup width is pinned across pages and bounded by the work area in logical pixels.
-Flexible height is the default on every page, including shorter home pages. Disabling
-it applies a custom minimum bounded by available work-area height. Content can grow
-beyond that minimum; there is no fixed/max root height or global scroll view. Only the
-custom mode lets the body expand into unused space above the footer. Quick controls
-are paginated (six by default, configurable 1–12) in saved order, including custom
-buttons. A noninteractive empty cell preserves the second homogeneous table column
-when a page contains only one tile, keeping its width equal to a full page. Clickable dots show the current page; at most seven dots are visible, with
-previous/next navigation for longer collections. Output-device and monitor-brightness
-lists are mutually exclusive; the volume slider and mute action always stay visible.
-Session buttons use a minimum height with vertically centered contents and
-24 px symbolic icons horizontally centered above their labels. Size reset
-writes only dimension/density/page-size preferences. Long collections get local
-St.ScrollView bounds rather than forcing the whole popup beyond the screen. The
-viewport budget subtracts non-list preferred height and the actual popup theme
-insets from the monitor work area,
-keeping navigation/actions outside. Short lists use natural height with no scrollbar.
-The main page itself remains unscrolled; pagination applies to quick-control buttons.
+Flexible height is the default on every page. Disabling it applies a custom minimum
+bounded by the available height, and only then does the body expand into unused space
+above the footer. There is no fixed maximum: when a page does not fit the screen, the
+home first tightens its spacing and tiles, then shortens the vertical level tracks, then
+moves the printer and removable-device rows into the body, and only then does the popup
+body scroll. The scroll bar is thin and sits in the root's right margin, so the cards keep
+their width; arrow rows above and below keep their space and only fade. The header and
+the session buttons stay outside the scrolling body. The size decision is remembered by
+what it depends on, so a new song or level does not try every density again.
 
-Six shared viewport records cover wired/Wi-Fi lists, the generic detail list,
-monitor detail controls and the two inline home collections. Scrollbar visibility
+Quick controls are paginated (six by default, configurable 1–12) in saved order, including
+custom buttons; the page size drops when the media player leaves less room. A noninteractive
+empty cell preserves the second column when a page has only one tile. Clickable dots show the
+current page; at most seven are visible, with previous/next navigation for longer collections.
+Session buttons are 40 px circles whose glyph is drawn at about 16 px whatever padding the icon
+theme gives it, above a label and within a configurable minimum height. Size reset writes only
+dimension, density and page-size preferences.
+
+Long collections get local St.ScrollView bounds rather than forcing the popup beyond the
+screen. The viewport budget subtracts non-list preferred height and the actual popup theme
+insets from the monitor work area. Short lists use their natural height with no scrollbar.
+
+Shared viewport records cover the audio device picker, wired, Wi-Fi, generic detail and
+monitor lists. Scrollbar visibility
 reserves row space, preventing horizontal clipping. Native wheel events handle
 pointer scrolling; scrollbar drag temporarily releases menu event handling as in
 Cinnamon's submenu. Stage key-focus notifications reveal the focused list row.
@@ -233,15 +248,16 @@ The aggregate network indicator remains present while visible wired/Wi-Fi hardwa
 exists, including the disconnected state. A stale primary connection cannot override
 offline device state; global networking-off also clears connected/connecting status.
 The aggregate network icon occupies the earliest visible, available wired/Wi-Fi
-shortcut position. Printer jobs contribute an icon only for a known nonempty queue;
-queue refresh remains on demand. Media contributes an icon only while playing.
+shortcut position. Printers contribute an icon while there is a queue, a printer needs
+attention or the last query failed. Media contributes an icon only while playing.
 A reusable percentage label follows the battery icon when the
 percentage preference is enabled (the default), updating with the rounded level.
 Its themed Pango text width is reserved explicitly because Cinnamon can retain the
 width of the initially empty label. No battery or compact mode means no percentage.
 Visibility settings and the existing one-icon compact mode remain authoritative.
-External brightness discovery still belongs to explicit menu activity, without
-new polling or startup hardware probes.
+External monitors are looked for once at startup, when the monitors change, on request
+and when the popup opens (at most every two minutes, or twice more soon after a monitor
+did not answer). The I2C bus is never polled in the background.
 
 Audio capability excludes the server's automatic `auto_null` dummy sink and its
 `auto_null.monitor` source from defaults and selectable devices, without rejecting
@@ -286,46 +302,56 @@ The menu avoids rebuilding device buttons for each device-state notification.
 ## State and user actions
 
 State that must survive a Cinnamon restart or a new login goes through `SessionState`
-(`core/runtime.ts`): one JSON file in the XDG state directory, shared by all instances,
-holding only flags and object paths (no SSIDs, MACs or names). Current keys: `airplane`
-(what to restore on exit) and `power-mode-last`. A saved value is applied only after
-checking that the system is still in the matching state.
+(`core/runtime.ts`): one JSON file, `control-center@cinnamon-dev-state.json`, in the XDG
+state directory, shared by all instances. Current keys:
+
+| Key | Content |
+| --- | --- |
+| `airplane` | What to restore on exit: the Wi-Fi flag and up to 16 BlueZ adapter object paths. |
+| `power-mode-last` | The last non-balanced power profile. |
+| `muted-inputs` | Node names of up to 32 microphones left muted. The name of a Bluetooth microphone can include its address. |
+
+It never holds network names, passwords, commands or notification contents. A saved value
+is applied only after checking that the system is still in the matching state.
 
 Services expose actual state, busy status and translated generic errors. UI never claims a
 network is connected solely because the request was dispatched. The system's signals remain
-the source of truth. Services do not write global preferences on construction.
+the source of truth. Services do not write global preferences on construction. A connection
+NetworkManager started by itself is reported as failed only after 10 s without another try
+succeeding, once per device: the first tries after waking up often fail seconds before one works.
 
 Native services: libNM, Cvc, BlueZ ObjectManager, UPower, Cinnamon SettingsDaemon,
 Gio.VolumeMonitor, Gio.Settings, Cinnamon ScreenSaver and the session manager.
 Long operations use asynchronous APIs. User settings use Cinnamon AppletSettings.
 Wi-Fi scans are explicitly requested in the separate wireless page and rate-limited; no poll loop.
 
-Session shutdown/logout go through the normal session dialog, not direct login1 power calls.
-Drive removal is never forced. Microphone volume does not implicitly unmute capture.
+Locking uses `Main.screensaverController` on Cinnamon 6.8 and later, and the ScreenSaver
+D-Bus service or the locker chosen in Cinnamon's settings on 6.6. Shutdown and logout go
+through the normal session dialog, not direct login1 power calls. Drive removal is never
+forced; it waits up to an hour, because the system may still be writing to a slow stick.
 No Wi-Fi credential storage is implemented: standard NetworkManager/Cinnamon agent behavior
 is used. Initial enterprise Wi-Fi and Bluetooth pairing delegate to native managers.
 
 ## Presentation
 
-St widgets inside AppletPopupMenu, no detached GTK control window. Two-column controls,
-sliders, keyed lists and session footer. The popup and interactive states follow Cinnamon theme classes such as
-`St.Table` with equal columns and bounded allocation; weak neutral translucent surfaces distinguish cards and rows,
-without a fixed accent color. Custom CSS also sizes and spaces the hybrid layout.
+St widgets inside AppletPopupMenu, no detached GTK control window. The popup and its
+interactive states follow the Cinnamon theme; weak neutral translucent surfaces distinguish
+cards and rows, and the accent comes from the theme, a custom color or none.
+
 Ethernet and Wi-Fi have separate detail routes. Ethernet's main button toggles
 wired connections and its arrow opens per-interface actions; it never toggles
-NetworkManager globally or writes WirelessEnabled. Wi-Fi only toggles its radio.
-Wi-Fi owns radio controls and scan results. The power-mode card offers an explicit
+NetworkManager globally or writes WirelessEnabled. Wi-Fi only toggles its radio and owns
+the scan results. Active bridges, VLANs, tunnels and similar interfaces have a read-only
+page. The power-mode card offers an explicit
 profile picker and toggles the selected non-default profile against balanced;
-it prefers the modern UPower.PowerProfiles API with a legacy API fallback. Blueman coordinates Bluetooth power when its plugin is
-available; BlueZ is the fallback and restores the per-adapter airplane snapshot. The title/status widgets
-observe the real BlueZ state, while the arrow opens paired-device controls.
-One bundled symbolic SVG provides the applet customization sliders; GTK/St
-recolors its filled shapes to the theme foreground. This avoids full-color
-theme SVGs with fixed light strokes. Other system icons remain theme-provided.
-Own glyphs live in `glyphs/` and load by path: Cinnamon registers a folder named
-`icons/` in the icon search path, which reloads every icon of the desktop.
-No copied themes or custom fonts are bundled.
-The approved mockup is a layout reference, not a promise of pixel-identical output.
+it prefers the modern UPower.PowerProfiles API with a legacy API fallback. Blueman coordinates
+Bluetooth power when its plugin is available; BlueZ is the fallback and restores the
+per-adapter airplane snapshot.
+
+Two bundled symbolic glyphs (applet preferences and notifications) live in `glyphs/`
+and load by path: Cinnamon registers a folder named `icons/` in the icon search path, which
+reloads every icon of the desktop. GTK/St recolors them to the theme foreground. Other icons
+come from the icon theme. No copied themes or custom fonts are bundled.
 
 ## Translation
 
@@ -357,38 +383,48 @@ IDs and append missing known IDs. Availability never changes the saved order.
 The native preferences layout separates General, Shortcuts, Custom buttons, Size and More controls; all
 existing settings keys remain unchanged. Visibility switches only write show-* settings.
 
-## Deliberate omissions in current alpha
+## Deliberate omissions
 
-This alpha reads CUPS via a short-lived Python helper (optional system python3-cups,
-with lpstat fallback), observes the local CUPS notifier, and delegates queue operations
-to the installed printer manager. It also includes
-MPRIS2, per-display DDC/CI via `ddcutil`, and plugged-but-unmounted removable volumes.
-Its airplane toggle is **not** a system rfkill implementation: it records the Wi-Fi radio
-state and the powered BlueZ adapters in the session state file, so a reload or new login
-resumes the mode. No privilege helpers
-are installed; ddcutil permissions must be configured outside the applet.
-Notification history, encrypted-volume unlock,
-third-party status icons are still out of scope.
-Full daemon restart recovery and real runtime/rendering behavior remain to be validated.
+- Airplane mode is **not** a system rfkill implementation: it records the Wi-Fi radio state
+  and the powered Bluetooth adapters and turns those off. Mobile broadband is left alone.
+- No privilege helper is installed; access to `ddcutil` is configured outside the applet.
+- Printing reads CUPS through a short-lived Python helper (optional python3-cups, with an
+  `lpstat` fallback) and hands queue changes to the installed printer manager.
+- Pairing Bluetooth devices, creating VPNs and enterprise Wi-Fi go to the native managers.
+- Tray icons of other applications stay in Cinnamon's own applets.
+
+## Notification center
+
+`NotificationsService` adapts Cinnamon's archive instead of replacing the message tray, and
+runs only while the option is on in some instance. Cinnamon discards what arrives during Do
+not disturb without handing it to applets, and does not announce new sources. The service
+therefore keeps a text copy (at most 100, without actions) only for a source that still has a
+notification in the archive; the others are lost, urgent ones included. Everything stays in the tray's session memory: it survives an applet reload and ends with
+the session.
 
 ## User-defined buttons
 
-Custom buttons are stored as stable IDs, names, icons, command lines and enabled
-flags in a generic per-instance setting. The GTK editor does not execute commands.
-The view normalizes settings before rendering and revalidates the current entry on
-each click. Only DesktopService launches parsed argv through the existing no-shell
-launcher. Application startup, setting changes and visibility never trigger commands.
+Custom buttons are stored as stable IDs, names, icons, an installed application or a
+command line, and enabled flags in a generic per-instance setting. The GTK editor does not
+execute commands. The view normalizes settings before rendering and revalidates the current
+entry on each click. Only DesktopService launches them, without a shell. A program given by
+its full path must be a regular executable that only the user or root can replace, in folders
+others cannot write to, following symbolic links hop by hop. Errors name the button and a
+fixed reason; the command text never reaches the log. Application startup, setting changes and visibility never trigger commands.
 Absolute icon paths use Gio.FileIcon; other icons follow the active theme.
 Custom buttons follow the built-in grid order and can be reordered among themselves.
 They are launch actions, with no polling, state inference or shell expansion. External
 apps keep running after the popup closes; successful launch does not imply completion.
 The existing show-* preferences hide built-in controls without powering off devices.
 
-Media artwork comes exclusively from MPRIS `mpris:artUrl` (local file or HTTP/HTTPS).
-The native St texture cache loads it asynchronously; the slot stays hidden until a
-successful load. Images retain their aspect ratio within 104 × 64 logical pixels, centered in a fixed 104 × 80 slot.
-Metadata changes destroy old image actors; late loads cannot replace the current
-track's image. Missing/invalid/failed artwork returns the text to full width. There
+## Media
+
+Artwork comes exclusively from MPRIS `mpris:artUrl` (local file or HTTP/HTTPS); such a
+cover is the only thing the applet itself loads from the web.
+The native St texture cache loads it asynchronously over a placeholder icon. Images retain
+their aspect ratio in a box 64 px high and 64 to 88 px wide, or 56 px inside a square frame
+as an option. Metadata changes destroy old image actors; late loads cannot replace the current
+track's image. A player without artwork gives the text the full width. There
 is no independent artwork lookup or polling.
 
 Media position uses the same MPRIS Player proxy. Duration and track identity come
@@ -406,7 +442,9 @@ the bar; unknown capability or invalid TrackId leaves valid progress read-only.
 
 MediaTimeline uses the native Cinnamon slider and the shared accessible factory
 where supported. Its accessible name includes elapsed and total times. Dragging
-previews locally and commits on release; keyboard/scroll changes are coalesced.
+previews locally and commits on release. The keyboard seeks by time, 5 s with the arrows and
+30 s with Page Up/Down, because the native 10% step skips 20 s of a 3:20 song. Keyboard and
+wheel changes are coalesced.
 An in-flight operation preserves slider focus and retains the last pending input
 until completion. Losing support moves focus before disabling/hiding the actor.
 Closing or changing player/track cancels pending input and releases any grab.
@@ -414,39 +452,22 @@ SetPosition includes the current TrackId and targets the same unique owner, with
 fresh capability and identity checks. The actual position is read after the
 operation; the UI does not claim that a requested position was accepted.
 
-The media card precedes volume, with 16px between text and artwork and 4px between
-title and artist. The position footer shows elapsed time, the slider, then a
-duration/source column under the artwork. Duration hugs the slider and the
-source icon takes the trailing edge. Without adjacent artwork the column uses
-its natural width. Artwork never stretches.
-MediaTitle clips two identical labels inside a fixed-width
-viewport. Pango layout copies measure current text independently of actor size
-caches; mapping/style changes remeasure with the current font. A native Clutter
-timeline moves both copies at 30 logical pixels/second with a 32px gap, holding
-for 1800ms only at each beginning. The repeated copy makes the cycle continuous;
-it is marked redundant for accessibility. Only overflowing titles on the visible,
-playing home page animate. Pausing or hiding stops and resets to the beginning;
-new titles restart, unrelated service refreshes preserve progress. Destroying the
-viewport stops the timeline and disconnects its frame callback.
+The media card precedes the levels. Its top line has the player's icon and name, which
+opens the player when it allows that, the switcher when there are several players, and the
+close button. Below come the artwork with title and artist, the timeline between elapsed
+and total time, and the transport buttons. The title wraps to two lines and then
+ellipsizes. Under 288 px of width, the artwork moves above the text.
 
-The close button stays at the top-right without reserving a column or moving the
-artwork. Its background remains transparent; only its glyph opacity changes on
-hover or keyboard focus. Large square, portrait and landscape images use the same
-centered slot and cannot resize the card. Texture actors switch from CONTENT_SIZE
-to HEIGHT_FOR_WIDTH before setting dimensions, because CONTENT_SIZE ignores size
-requests. The image slot clips to its allocation as a final overflow guard.
-Dismissal belongs to the view; it does not call transport or change settings. It
-resets on a new playing track or a paused/stopped-to-playing transition, using the
-MPRIS player, track ID, title and artist as identity. Reopening the menu alone does
-not reset dismissal.
+Texture actors switch from CONTENT_SIZE to HEIGHT_FOR_WIDTH before setting dimensions,
+because CONTENT_SIZE ignores size requests. The image box clips to its allocation as a
+final overflow guard. Closing the card belongs to the view; it does not call transport or
+change settings. It resets on a new playing track or when playback starts again, using the
+player, track ID, title and artist as identity. Reopening the menu alone does not reset it.
 
-Home output, microphone and brightness share vertical LevelControl cards. A
-single control centers without hidden-hardware placeholders. Percentages stay
-visible; device selectors sit below the icons. Compact input/output lists replace
-the faders and restore focus through their back button. DDC controls use passive
-model captions and move into that row when native brightness is absent/hidden.
-Unready DDC values remain on the diagnostic page, without a home write control.
-LevelControl's default orientation remains horizontal for detail pages.
+## Level controls
+
+Percentages stay visible, and device selectors sit below the icons. Unready DDC values
+get no level. Detail pages always use the horizontal layout.
 
 VerticalSlider keeps the native slider's painting, theme, signals and drag/grab
 lifecycle. A rotated Cairo surface adapts the painter without rotating the actor;
@@ -462,13 +483,14 @@ selector only when ready DDC devices exist. Microphone volume never changes its
 mute state implicitly; only its mute button calls the existing Cvc mute action.
 Native screen writes continue through Cinnamon's Power.Screen service;
 DDC/CI remains independent for external displays. The header groups UPower's
-battery icon and percentage in a compact button that opens power settings, fills
-the header height alongside the settings button, and centers its contents using
-St.Bin's St.Align.MIDDLE rather than Clutter.ActorAlign. It hides as a unit when
-the battery is absent or a detail page is open; focus leaves a disappearing button.
+battery icon and percentage in a compact button that opens the Energy page, and centers
+its contents using St.Bin's St.Align.MIDDLE rather than Clutter.ActorAlign. It hides as a
+unit when the battery is absent or a detail page is open; focus leaves a disappearing button.
 Battery icons use UPower Percentage and State, because its generic IconName can
 say full at 75%. Ten-percent levels share charging/charged state semantics between
 header and panel. Pending charge and fully charged are not active charging.
+
+## Header, footer and theme insets
 
 Optional printer/removable-device controls and session actions share a non-expanding
 footer group. In custom-height mode, extra configured height remains in the body
@@ -483,8 +505,7 @@ mode keeps 24 px. Size updates precede the source-cache early return, avoiding f
 reloads while resizing. The title budget subtracts any extra icon width so long
 captions ellipsize while battery and configuration controls remain available.
 
-The popup's native custom class adds an 8 px outer margin for themes without a
-panel gap. Popup actor/content padding, borders and margins are measured with
+Popup actor/content padding, borders and margins are measured with
 St.ThemeNode and converted to logical pixels once; these replace fixed estimates
 for width, local list height and the optional minimum root height. Theme-set and
 menu style-changed notifications coalesce into a deferred palette/layout update,

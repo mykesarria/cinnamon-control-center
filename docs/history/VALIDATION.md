@@ -2024,7 +2024,7 @@ emitida pelo applet de rede nativo se ambos estiverem presentes.
   ignorados no sandbox. Traduções pt_BR/en/es validadas e compiladas.
 - libnm 1.52.1 da sessão verificou offline perfis normalizados WPA-PSK, SAE, OWE
   e WEP, com os flags esperados. Agente nativo e State.CLOSED presentes.
-- Alpha.53 instalada no Cinnamon 6.6.9, usuário myke. Backup:
+- Alpha.53 instalada no Cinnamon 6.6.9. Backup:
   ~/.local/state/control-center/backups/20261019-180709-a3b26c6e.
   Preferências idênticas byte a byte; estado de rede, áudio, Bluetooth, energia,
   entradas e geometria do painel preservados. Os 16 arquivos conferem com o manifesto.
@@ -2056,7 +2056,7 @@ respostas específicas de roteadores ainda precisam de validação em uso.
   que atingiu o limite. Harness agora reproduz a notificação nativa de reatividade.
 - Typecheck/build, 255 casos JavaScript e 18 Python passaram; 3 Python ignorados
   no sandbox. Regressões anteriores de mouse, teclado, dots e paginação preservadas.
-- Instalada no Cinnamon 6.6.9, usuário myke. Backup:
+- Instalada no Cinnamon 6.6.9. Backup:
   ~/.local/state/control-center/backups/20261019-124223-2372a16c.
 - Oito verificações nativas com eventos/estados simulados: duas quantidades por
   página, dois sentidos e mouse/teclado. Setas desativadas terminaram com hover
@@ -2090,7 +2090,7 @@ O teste final não substitui a conferência do clique físico pelo usuário.
 - Typecheck/build, 253 casos JavaScript e 18 Python passaram; 3 Python ignorados
   no sandbox. Regressões com quatro lados, temas de margens distintas, escala
   1/2, limites, valores inválidos, aplicação imediata, instâncias e restauração.
-- Instalada no Cinnamon 6.6.9, usuário myke. Backup anterior à nova preferência:
+- Instalada no Cinnamon 6.6.9. Backup anterior à nova preferência:
   ~/.local/state/control-center/backups/20261019-120956-8187e0f3.
   Backup da recarga final:
   ~/.local/state/control-center/backups/20261019-121154-d34058ac.
@@ -2124,7 +2124,7 @@ nem alterar a escala ou as configurações dos dispositivos na sessão.
 - Typecheck/build, 249 casos JavaScript e 18 Python passaram; 3 Python ignorados
   no sandbox. Regressões nas quatro orientações, offsets, inversão de lado,
   segundo monitor, coordenadas negativas, escala e atores fora do stage.
-- Instalada e ativa no Cinnamon 6.6.9, usuário myke. Backup:
+- Instalada e ativa no Cinnamon 6.6.9. Backup:
   ~/.local/state/control-center/backups/20261019-115947-3f1dbaf7.
 - Na sessão real, quadros abertos sem animação confirmaram popup terminando em
   y1026 com painel em y1030: folga de 4 px. Medições de abertura transitória e
@@ -2154,7 +2154,7 @@ física de orientação do painel, teste de outro monitor ou alteração da esca
 - Typecheck/build, 246 casos JavaScript e 18 Python passaram; 3 Python ignorados
   no sandbox. Regressões nas quatro orientações, mudanças enquanto fechado,
   limites do grupo nas duas direções e isolamento entre instâncias.
-- Instalada no Cinnamon 6.6.9, usuário myke. Backup anterior à alpha.48:
+- Instalada no Cinnamon 6.6.9. Backup anterior à alpha.48:
   ~/.local/state/control-center/backups/20261017-011817-4a93d83e.
   Backup anterior à recarga final com proteção de proximidade:
   ~/.local/state/control-center/backups/20261017-012005-29c111d2.
@@ -2185,7 +2185,7 @@ orientações, limites e renovação da referência têm cobertura simulada.
   monitor, orientação e tamanho do painel recalculam essa referência.
 - Typecheck/build, 244 casos JavaScript e 18 Python passaram; 3 Python ignorados
   no sandbox. Regressões nas quatro orientações e isolamento entre instâncias.
-- Instalada e ativa no Cinnamon 6.6.9, usuário myke. Backup:
+- Instalada e ativa no Cinnamon 6.6.9. Backup:
   ~/.local/state/control-center/backups/20261017-011114-3606e2af.
 - Teste nativo com estados simulados de microfone/perfil de energia, sem ações
   reais nos dispositivos. Quinze quadros desenhados (after-paint) mantiveram
@@ -2204,7 +2204,7 @@ as quatro orientações e renovação da âncora têm cobertura simulada.
 
 # Múltiplas instâncias e painéis — alpha.46 (2026-10-16)
 
-- Instalada e ativa no Cinnamon, usuário myke. Backup anterior à migração:
+- Instalada e ativa no Cinnamon. Backup anterior à migração:
   ~/.local/state/control-center/backups/20261017-005401-9ce959a1.
   Backup anterior à recarga final: ~/.local/state/control-center/backups/20261017-010101-cc850686.
 - Typecheck/build, 242 casos JavaScript e 18 Python executados passaram;
@@ -2243,7 +2243,7 @@ o teste nativo de isolamento usou duas instâncias no mesmo painel existente.
 
 # Ações rápidas e contraste de ícones — alpha.45 (2026-10-16)
 
-- Instalada e ativa no Cinnamon, usuário myke. Backup: ~/.local/state/control-center/backups/20261017-003750-c600b750.
+- Instalada e ativa no Cinnamon. Backup: ~/.local/state/control-center/backups/20261017-003750-c600b750.
 - Typecheck/build, 233 casos JavaScript e 17 Python executados passaram;
   3 Python ignorados no sandbox. Regressões cobrem tamanho e alinhamento dos
   quatro ícones nas larguras 320/420/800 e alturas de botão 56/64/104, sem executar
@@ -2269,7 +2269,7 @@ Outros temas de terceiros e escalas físicas de exibição não foram verificado
 
 # Geometria e distância do painel entre temas — alpha.44 (2026-10-16)
 
-- Instalada e ativa no Cinnamon, usuário myke. Backup: ~/.local/state/control-center/backups/20261017-002833-831044ed.
+- Instalada e ativa no Cinnamon. Backup: ~/.local/state/control-center/backups/20261017-002833-831044ed.
 - Typecheck/build, 232 casos JavaScript e 16 Python executados passaram;
   3 Python ignorados no sandbox. Regressões cobrem métricas variáveis do tema,
   escala 2, limite personalizado, atualização tardia dos estilos e descarte.
@@ -2296,7 +2296,7 @@ foram verificados. Fontes/espaçamentos arbitrários não têm garantia universa
 
 # Tamanho personalizado do ícone do cabeçalho — alpha.43 (2026-10-16)
 
-- Instalada e ativa no Cinnamon, usuário myke. Backup: ~/.local/state/control-center/backups/20261017-001837-72648cb4.
+- Instalada e ativa no Cinnamon. Backup: ~/.local/state/control-center/backups/20261017-001837-72648cb4.
 - Typecheck/build, 230 casos JavaScript e 16 Python executados passaram;
   3 Python ignorados no sandbox. Novas regressões cobrem limites, valores inválidos,
   cache de arquivo, modos automático/personalizado e orçamento do título.
@@ -2316,7 +2316,7 @@ Outros temas e escalas de exibição não foram verificados.
 
 # Foco e hover das setas de paginação — alpha.42 (2026-10-16)
 
-- Instalada e ativa no Cinnamon do notebook, usuário myke. Backup:
+- Instalada e ativa no Cinnamon do notebook. Backup:
   ~/.local/state/control-center/backups/20261017-001534-1a8ede66.
 - Typecheck/build, 228 casos JavaScript e 16 Python executados passaram;
   3 Python ignorados no sandbox. Duas novas regressões cobrem ambas as setas,
@@ -2339,7 +2339,7 @@ Outros temas e interação física por touchpad não foram verificados.
 
 # Ordenação Wi-Fi e rolagem local — alpha.41 (2026-10-16)
 
-- Instalada e ativa no Cinnamon 6.6.9, usuário myke. Backup anterior à instalação:
+- Instalada e ativa no Cinnamon 6.6.9. Backup anterior à instalação:
   ~/.local/state/control-center/backups/20261016-225759-832a2667.
 - Typecheck/build, 226 casos JavaScript e 16 Python executados passaram;
   3 Python ignorados no sandbox. Novas regressões cobrem múltiplos adaptadores,
@@ -2370,7 +2370,7 @@ barra e foco por teclado foram exercitados na sessão atual.
 
 # Bateria fiel ao nível/estado e acesso à energia — alpha.40 (2026-10-16)
 
-- Instalada e ativa no Latitude 3450 / Cinnamon 6.6.9, perfil myke. Backup anterior
+- Instalada e ativa no Latitude 3450 / Cinnamon 6.6.9. Backup anterior
   à recarga final: ~/.local/state/control-center/backups/20261016-200641-2775b421.
 - Typecheck/build e suíte com 222 casos JavaScript e 16 Python executados passaram;
   3 Python ignorados no sandbox. O ajuste final de centralização repetiu typecheck,
@@ -2404,12 +2404,12 @@ foram simulados. A leitura real em descarga foi comparada com o kernel.
 # Cabeçalho personalizável no Latitude — alpha.39 (2026-10-16)
 
 - Instalada e ativa no Cinnamon 6.6.9 do notebook Dell Latitude 3450 informado pelo
-  usuário. Perfil atual myke; backup anterior à instalação:
+  usuário. Backup anterior à instalação:
   ~/.local/state/control-center/backups/20261016-174710-0b3cec89.
 - Typecheck, build, 219 casos JavaScript e 16 Python executados passaram;
   3 Python ignorados no sandbox. Node usado pelo caminho do runtime do Codex,
   pois Node/npm não estavam no PATH do novo computador. Sem instalação de dependências.
-- Código executável, pacote e ferramentas conferidos sem caminhos ~.
+- Código executável, pacote e ferramentas conferidos sem caminhos de uma home anterior.
   Diretórios ativos derivados da home atual; registros de versões anteriores
   preservam os caminhos históricos de onde aquelas verificações ocorreram.
 - Ícone automático linuxmint-logo-ring-symbolic igual ao menu nativo do mesmo

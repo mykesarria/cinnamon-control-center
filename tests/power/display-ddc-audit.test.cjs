@@ -224,14 +224,14 @@ test('ddcutil detect output variants: invalid and phantom displays, USB transpor
     const { CC } = environment();
     const output = [
         'Invalid display', '   I2C bus:  /dev/i2c-12', '   DRM connector:    card0-eDP-1', '   Monitor:          BOE::', '',
-        'Display 1', '   I2C bus:  /dev/i2c-4', '   DRM connector:    card0-HDMI-A-1', '   Monitor:          LEN:T23i-30:V90CVA0C', '',
-        'Phantom display', '   I2C bus:  /dev/i2c-5', '   Monitor:          LEN:T23i-30:V90CVA0C', '',
+        'Display 1', '   I2C bus:  /dev/i2c-4', '   DRM connector:    card0-HDMI-A-1', '   Monitor:          LEN:T23i-30:SERIAL01', '',
+        'Phantom display', '   I2C bus:  /dev/i2c-5', '   Monitor:          LEN:T23i-30:SERIAL01', '',
         'Display 2', '   USB bus:  /dev/usb/hiddev0', '   Monitor:          APP:Studio Display:1', '',
         'Display 3', '   I2C bus:  /dev/i2c-4', '   Monitor:          DUP:Repeat:0', '',
         'Display 4', '   I2C bus:  /dev/i2c-9', '   Monitor:          ‮ACR::', ''].join('\n');
     const displays = CC.parseDdcDisplays(output);
     assert.deepEqual(JSON.parse(JSON.stringify(displays.map(d => [d.bus, d.name, d.identity]))), [
-        [4, 'T23i-30', 'LEN:T23i-30:V90CVA0C'],
+        [4, 'T23i-30', 'LEN:T23i-30:SERIAL01'],
         [9, displays[1].name, '‮ACR::']]);
     assert.equal(/‮/.test(displays[1].name), false, 'control characters never reach a label');
     assert.deepEqual(JSON.parse(JSON.stringify(CC.parseDdcBrightness('VCP 10 C 10 100'))), { value: 10, maximum: 100 });
@@ -241,7 +241,7 @@ test('ddcutil detect output variants: invalid and phantom displays, USB transpor
 
 // A monitor just plugged in, or waking up with the PC, is seen by its name before it answers brightness requests.
 const block = (head, connector, monitor) => [head, '   I2C bus:  /dev/i2c-7', '   DRM connector:    card1-' + connector, '   Monitor:          ' + monitor, ''].join('\n');
-const silent = block('Invalid display', 'HDMI-A-1', 'LEN:T23i-30:V90CVA0C'), answering = block('Display 1', 'HDMI-A-1', 'LEN:T23i-30:V90CVA0C');
+const silent = block('Invalid display', 'HDMI-A-1', 'LEN:T23i-30:SERIAL01'), answering = block('Display 1', 'HDMI-A-1', 'LEN:T23i-30:SERIAL01');
 const panel = block('Invalid display', 'eDP-1', 'BOE::');
 const count = (env, word) => env.subprocessCalls.filter(argv => argv.includes(word)).length;
 

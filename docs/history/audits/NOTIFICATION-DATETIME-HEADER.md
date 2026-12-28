@@ -16,9 +16,9 @@ reticências, ordem do cabeçalho correta e histórico real preservado. Dezenove
 arquivos instalados conferidos por hash; preferências byte a byte idênticas,
 painel e dispositivos preservados. Sem novos erros JS/críticos no log da rodada.
 
-[Com bateria](../../verification/alpha110/home.png) ·
-[Sem bateria](../../verification/alpha110/no-battery.png) ·
-[Data/hora em largura reduzida](../../verification/alpha110/width-320.png).
+Com bateria (`verification/alpha110/home.png`) ·
+Sem bateria (`verification/alpha110/no-battery.png`) ·
+Data/hora em largura reduzida (`verification/alpha110/width-320.png`).
 
 Evidências em verification/alpha110/: check.log, native-layout.json,
 final-state.json e final-session.log. Backup: ~/.local/state/control-center/backups/20261027-183930-0b235cda.

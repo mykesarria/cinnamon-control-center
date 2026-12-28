@@ -1,5 +1,10 @@
 # Primary API references consulted
 
+Notes taken while each alpha version was written, newest first and partly in Portuguese. They
+explain what the APIs do; [ARCHITECTURE.md](ARCHITECTURE.md) says what the applet does today.
+In particular, alpha.60 to alpha.62 describe writing `Device.Autoconnect`, which was removed:
+the applet no longer writes that property, and its airplane mode no longer turns networking off.
+
 ## Alpha.104 — integração/UI (2026-10-25)
 
 - Cinnamon 6.6.9: St.Widget.set_theme não aceita theme null; usar o

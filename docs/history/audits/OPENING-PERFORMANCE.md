@@ -97,7 +97,7 @@ Na página inicial, sem evento do CUPS, a fila pode manter a última leitura por
 até 15 segundos; a lista e Atualizar continuam forçando uma consulta.
 Orca, Wayland, outros temas e HiDPI físico não foram validados nesta rodada.
 
-[Rodapé no tema real](../../verification/alpha115/footer-native-idle.png)
-· [Hover](../../verification/alpha115/footer-native-hover.png)
-· [Foco](../../verification/alpha115/footer-native-focus.png)
-· [Ações compactas](../../verification/alpha115/normal-notifications-320.png)
+Rodapé no tema real (`verification/alpha115/footer-native-idle.png`)
+· Hover (`verification/alpha115/footer-native-hover.png`)
+· Foco (`verification/alpha115/footer-native-focus.png`)
+· Ações compactas (`verification/alpha115/normal-notifications-320.png`)
