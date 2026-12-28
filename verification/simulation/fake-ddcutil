@@ -1,0 +1,7 @@
+#!/bin/sh
+# Simulated ddcutil: state in $CC_SIM_STATE/ddc-<bus>, behaviour in $CC_SIM_STATE/ddc-mode
+S=$CC_SIM_STATE; echo "$*" >> "$S/ddc.log"; read -r M 2>/dev/null < "$S/ddc-mode"
+[ "$M" = hang ] && exec /bin/sleep 30; [ "$M" = error ] && exit 1
+[ "$1" = detect ] && { /bin/cat "$S/ddc-detect"; exit 0; }
+if [ "$3" = getvcp ]; then read -r V < "$S/ddc-$2"; [ "$M" = garbage ] && V="abc"; echo "VCP 10 C $V 100"; exit 0; fi
+[ "$M" = slow ] && /bin/sleep .4; echo "$5" > "$S/ddc-$2"

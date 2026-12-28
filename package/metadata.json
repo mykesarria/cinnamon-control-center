@@ -1,0 +1,9 @@
+{
+  "uuid": "control-center@cinnamon-dev",
+  "name": "Control Center",
+  "description": "Native quick controls for network, Bluetooth, audio and session actions.",
+  "version": "0.1.0-alpha.120",
+  "max-instances": -1,
+  "icon": "preferences-system",
+  "cinnamon-version": ["6.6", "6.8"]
+}

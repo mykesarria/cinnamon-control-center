@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2017", "module": "none", "lib": ["ES2017"],
+    "strict": true, "noImplicitAny": true, "noEmitOnError": true,
+    "forceConsistentCasingInFileNames": true,
+    "outFile": "build/applet.js", "removeComments": false, "newLine": "lf"
+  },
+  "files": [
+    "types/cinnamon.d.ts", "src/core/runtime.ts", "src/core/model.ts",
+    "src/services/audio.ts", "src/services/network/state.ts", "src/services/network/links.ts", "src/services/network/rows.ts", "src/services/network.ts", "src/services/bluetooth.ts",
+    "src/services/desktop.ts", "src/services/displays.ts", "src/services/power.ts", "src/services/power-mode.ts", "src/services/drives.ts",
+    "src/services/optional-commands.ts", "src/services/airplane.ts", "src/services/media.ts", "src/services/notifications.ts",
+    "src/ui/widgets/base.ts", "src/ui/widgets/motion.ts", "src/ui/widgets/buttons.ts",
+    "src/ui/widgets/levels.ts", "src/ui/widgets/lists.ts", "src/ui/notifications.ts", "src/ui/view/state.ts", "src/ui/view/layout.ts", "src/ui/view/home.ts",
+    "src/ui/view/detail.ts", "src/ui/view/builder.ts", "src/ui/control-center.ts", "src/applet.ts"
+  ]
+}

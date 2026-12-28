@@ -1,0 +1,8 @@
+imports.searchPath.unshift(imports.gi.GLib.getenv('CC_SIM_DIR')); const L = imports.lib, { CC, Main, errors, until, sleep, ok, run, keep } = L; const GLib = imports.gi.GLib;
+const sh = c => imports.byteArray.toString(GLib.spawn_command_line_sync('/usr/bin/' + c)[1]).trim(); const def = () => sh('pactl get-default-sink');
+// While a change is under way the panel shows "Changing..." and disables the rows, so a choice is made only when nothing is pending.
+run('som: escolhas rápidas', async () => {
+ const s = keep(new CC.AudioService()); for (const n of ['Caixa', 'Fone']) sh(`pactl load-module module-null-sink media.class=Audio/Sink sink_name=${n.toLowerCase()} 'sink_properties=device.description=${n} node.always-process=true'`); await until(() => s.devices().length === 2); await sleep(300); const bad = [];
+ for (let r = 0; r < 40; r++) { const gap = [0, 2, 5, 8, 12, 20, 35, 60][r % 8], n = 3 + r % 4; let last = s.outputName; const t = []; for (let i = 0; i < n; i++) { const want = (i + r) % 2 ? 'Caixa' : 'Fone', before = s.outputName, p = s.pendingSelection(); if (p === undefined && before !== want) { last = want; s.select(s.devices().find(d => d.name === want).id); } t.push(`${want}[estava ${before}${p === undefined ? '' : ' pendente ' + p}]`); if (gap) await sleep(gap); }
+  await until(() => s.pendingSelection() === undefined, 2500); await sleep(120); if (s.outputName !== last || def() !== last.toLowerCase()) bad.push([gap, 'queria ' + last, 'painel ' + s.outputName, 'sistema ' + def(), t.join(' '), s.error]); s.clearError(); }
+ ok('40 sequências: vale a última escolha aceita', !bad.length, bad.length + ' erradas: ' + JSON.stringify(bad.slice(0, 5))); });
