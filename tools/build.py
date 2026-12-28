@@ -9,7 +9,7 @@ from pathlib import Path
 from i18n import read_po, compile_mo, template, validate
 
 ROOT = Path(__file__).resolve().parents[1]
-UUID = 'control-center@cinnamon-dev'
+UUID = 'control-center@mykesarria'
 
 
 def main() -> None:

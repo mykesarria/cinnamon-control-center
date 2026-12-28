@@ -15,7 +15,7 @@ import tempfile
 from datetime import datetime, timezone
 import uuid as uuidlib
 
-UUID = 'control-center@cinnamon-dev'
+UUID = 'control-center@mykesarria'
 ROOT = Path(__file__).resolve().parents[1]
 LANGUAGES = ('en', 'pt', 'pt_BR', 'es')
 

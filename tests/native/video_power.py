@@ -11,7 +11,7 @@ PROFILE_NAMES = (UP + '.PowerProfiles', 'net.hadess.PowerProfiles')
 BATTERY_FIELDS = ('Type', 'IsPresent', 'PowerSupply', 'Percentage', 'BatteryLevel', 'State',
                   'ChargeThresholdSupported', 'ChargeThresholdSettingsSupported', 'ChargeThresholdEnabled')
 MODEL = """JSON.stringify((()=>{
- const a=imports.ui.appletManager.get_object_for_uuid('control-center@cinnamon-dev','control-center@cinnamon-dev');
+ const a=imports.ui.appletManager.get_object_for_uuid('control-center@mykesarria','control-center@mykesarria');
  if(!a)return null;const s=a.services,p=s.power,k=p.keyboard,m=s.powerMode,d=s.displays;
  return {screen:{available:p.brightnessAvailable,value:p.brightness,visible:a.menu.isOpen,pending:!!(p.writing||p.desired!=null||p.steps)},
  power:{available:p.hasBattery,percentageAvailable:p.batteryPercentAvailable,percentage:p.batteryPercent,charging:p.charging,

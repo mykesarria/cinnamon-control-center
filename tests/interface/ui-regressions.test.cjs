@@ -573,10 +573,10 @@ test('HiDPI scale adjusts VerticalSlider and mediaArt dimensions and bindKey pre
     const manager = env.context.imports.ui.main.keybindingManager, add = manager.addHotKey;
     app.on_applet_added_to_panel();
     app.preferences.set('key-open', '<Super>k');
-    assert.ok(env.hotkeys.has('control-center@cinnamon-dev-toggle-' + app.instance));
+    assert.ok(env.hotkeys.has('control-center@mykesarria-toggle-' + app.instance));
     manager.addHotKey = (id, key, fn) => key === '<Super>bad' ? false : add(id, key, fn);
     app.preferences.set('key-open', '<Super>bad');
-    assert.equal(env.hotkeys.get('control-center@cinnamon-dev-toggle-' + app.instance).value, '<Super>k');
+    assert.equal(env.hotkeys.get('control-center@mykesarria-toggle-' + app.instance).value, '<Super>k');
     assert.ok(env.notifications.some(n => /shortcut/i.test(n[1])));
     app.on_applet_removed_from_panel();
 });

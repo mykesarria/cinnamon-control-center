@@ -14,7 +14,7 @@ namespace CC {
     export const Settings = imports.ui.settings;
     export const SliderAPI = imports.ui.slider;
     export const Gettext = imports.gettext;
-    export const UUID = 'control-center@cinnamon-dev';
+    export const UUID = 'control-center@mykesarria';
     export const VERSION = '0.1.0-alpha.120';
 
     const mutedIcons = new Map<string, string>();

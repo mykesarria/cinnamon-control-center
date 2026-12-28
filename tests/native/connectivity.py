@@ -14,7 +14,7 @@ PROPS = 'org.freedesktop.DBus.Properties'
 FLAGS = Gio.DBusCallFlags.NO_AUTO_START
 VIRTUAL_TYPES = {11, 13, 16, 17, 19, 26}  # VLAN, bridge, tun, IP tunnel, VXLAN, OVS bridge
 MODEL = """JSON.stringify((()=>{
- const a=imports.ui.appletManager.get_object_for_uuid('control-center@cinnamon-dev','control-center@cinnamon-dev');
+ const a=imports.ui.appletManager.get_object_for_uuid('control-center@mykesarria','control-center@mykesarria');
  if(!a)return null;
  const n=a.services.network,b=a.services.bluetooth;
  return {network:{ready:n.ready,networking:n.networkingEnabled,wifi:n.wifiEnabled,

@@ -7,7 +7,7 @@ from gi.repository import Gio, GLib
 
 COLOR = 'org.cinnamon.SettingsDaemon.Color'
 MODEL = """JSON.stringify((()=>{
- const a=imports.ui.appletManager.get_object_for_uuid('control-center@cinnamon-dev','control-center@cinnamon-dev');
+ const a=imports.ui.appletManager.get_object_for_uuid('control-center@mykesarria','control-center@mykesarria');
  if(!a)return null;const s=a.services,d=s.desktop,p=s.printers;
  return {desktop:{hasNotifications:d.hasNotifications,dnd:d.dnd,canToggleNotifications:d.canToggleNotifications,
    hasNightLight:d.hasNightLight,nightEnabled:d.nightEnabled,canToggleNightLight:d.canToggleNightLight,

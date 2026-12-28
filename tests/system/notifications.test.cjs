@@ -193,7 +193,7 @@ test('the center defaults to enabled and disabling releases its native integrati
     app.preferences.set('show-notification-center',true);env.flush();assert.equal(service.available,true);assert.equal(service.count,1);assert.equal(api.extensionsHandlingNotifications,1);assert.equal(center.button.visible,true);
 });
 test('an instance saved with the center disabled does not claim or listen to the native archive',()=>{
-    const env=environment();env.files.set('/test/config/cinnamon/spices/control-center@cinnamon-dev/1.json',JSON.stringify({'show-notification-center':{value:false}}));
+    const env=environment();env.files.set('/test/config/cinnamon/spices/control-center@mykesarria/1.json',JSON.stringify({'show-notification-center':{value:false}}));
     const app=env.applet();assert.equal(app.option('show-notification-center'),false);assert.equal(app.services.notifications.available,false);
     assert.equal(env.context.imports.ui.messageTray.extensionsHandlingNotifications,0);assert.equal(env.context.imports.ui.main.messageTray.signals.size,0);
     app.on_applet_removed_from_panel();env.flush();assert.equal(env.timers.size,0);

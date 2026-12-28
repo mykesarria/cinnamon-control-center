@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { environment } = require('../harness.cjs');
-const dist = path.join(__dirname, '../../dist/control-center@cinnamon-dev');
+const dist = path.join(__dirname, '../../dist/control-center@mykesarria');
 
 // Cinnamon appends <applet>/icons to the icon search path, which reloads every icon of the desktop.
 test('the package has no icons directory for Cinnamon to register', () => {

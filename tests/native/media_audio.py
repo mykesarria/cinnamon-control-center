@@ -15,7 +15,7 @@ from gi.repository import Gio, GLib
 PLAYER = 'org.mpris.MediaPlayer2.Player'
 PATH = '/org/mpris/MediaPlayer2'
 MODEL = """JSON.stringify((()=>{
- const app=imports.ui.appletManager.get_object_for_uuid('control-center@cinnamon-dev','control-center@cinnamon-dev');
+ const app=imports.ui.appletManager.get_object_for_uuid('control-center@mykesarria','control-center@mykesarria');
  if(!app)return null;
  const a=app.services.audio,m=app.services.media,p=m.player,t=m.timeline;
  const unpack=v=>v?.deep_unpack?.()??v;

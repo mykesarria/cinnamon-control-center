@@ -8,7 +8,7 @@ from pathlib import Path
 from gi.repository import Gtk, GLib, Gio, XApp, Pango
 from xapp.SettingsWidgets import SettingsWidget
 
-_ = gettext.translation('control-center@cinnamon-dev',
+_ = gettext.translation('control-center@mykesarria',
     localedir=str(Path.home() / '.local/share/locale'), fallback=True).gettext
 
 

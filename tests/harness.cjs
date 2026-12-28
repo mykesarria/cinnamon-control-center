@@ -176,7 +176,7 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
         get icon_name() { return this._icon_name; }
     }
     class Applet extends Emitter {
-        constructor(_orientation, _height, instance) { super(); this.actor = new Actor(); this.instance_id = instance; this._uuid = 'control-center@cinnamon-dev'; }
+        constructor(_orientation, _height, instance) { super(); this.actor = new Actor(); this.instance_id = instance; this._uuid = 'control-center@mykesarria'; }
         setAllowedLayout(layout) { this.layout = layout; }
         set_applet_tooltip(text) { this.tooltip = text; }
         getPanelIconSize() { return 16; }
@@ -739,7 +739,7 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
         }
     }
     function applet(instance = 1, orientation = 2) {
-        const app = context.main({ uuid: 'control-center@cinnamon-dev', path: '/test/applet' }, orientation, 36, instance);
+        const app = context.main({ uuid: 'control-center@mykesarria', path: '/test/applet' }, orientation, 36, instance);
         if (!defer) flush();
         return app;
     }

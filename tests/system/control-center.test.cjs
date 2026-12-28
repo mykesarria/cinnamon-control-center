@@ -186,7 +186,7 @@ test('network device names and details retain explicit readable width', () => {
 
 test('preferences launcher uses the Cinnamon instance flag and no shell', () => {
     const env = environment(); const app = env.applet(); app.configureApplet();
-    assert.deepEqual(env.launched.at(-1), ['xlet-settings', 'applet', 'control-center@cinnamon-dev', '-i', '1']);
+    assert.deepEqual(env.launched.at(-1), ['xlet-settings', 'applet', 'control-center@mykesarria', '-i', '1']);
     app.on_applet_removed_from_panel(); env.flush();
 });
 

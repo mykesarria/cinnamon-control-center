@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { environment } = require('../harness.cjs');
-const uuid = 'control-center@cinnamon-dev';
+const uuid = 'control-center@mykesarria';
 const config = '/test/config/cinnamon/spices/' + uuid + '/';
 
 test('multiple instances share system services but retain independent preferences, paging and hotkeys', () => {

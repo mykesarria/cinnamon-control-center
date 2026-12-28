@@ -4,7 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { environment } = require('../harness.cjs');
 const drain = env => { while (env.queue.length) env.queue.shift()(); };
-const STATE = '/test/config/control-center@cinnamon-dev-state.json';
+const STATE = '/test/config/control-center@mykesarria-state.json';
 const state = env => JSON.parse(env.files.get(STATE) || '{}');
 
 function airplaneSetup(t, options = {}, prepare = () => {}) {

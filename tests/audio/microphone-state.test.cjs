@@ -99,7 +99,7 @@ test('panel microphone follows external mute and level changes without hiding it
     assert.deepEqual(writes,[]);app.on_applet_removed_from_panel();env.flush();assert.equal(env.timers.size,0);
 });
 
-const STATE = '/test/config/control-center@cinnamon-dev-state.json';
+const STATE = '/test/config/control-center@mykesarria-state.json';
 test('a microphone left muted is muted again when the system brings it back unmuted at login', () => {
     const env = environment();
     let app = env.applet(); env.flush();

@@ -302,7 +302,7 @@ The menu avoids rebuilding device buttons for each device-state notification.
 ## State and user actions
 
 State that must survive a Cinnamon restart or a new login goes through `SessionState`
-(`core/runtime.ts`): one JSON file, `control-center@cinnamon-dev-state.json`, in the XDG
+(`core/runtime.ts`): one JSON file, `control-center@mykesarria-state.json`, in the XDG
 state directory, shared by all instances. Current keys:
 
 | Key | Content |
