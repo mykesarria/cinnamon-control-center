@@ -62,9 +62,6 @@ msgstr ""
 msgid "A bare icon keeps tiles clean. Without color, icons follow the theme text (white on dark themes, black on light ones); the tile surface still shows when a control is on. The circle fills with the accent color when the control is on."
 msgstr ""
 
-msgid "A network operation was interrupted. Turn networking off to recover automatic connections."
-msgstr ""
-
 msgid "Accent color"
 msgstr ""
 
@@ -333,9 +330,6 @@ msgid "Could not mount or safely remove the device."
 msgstr ""
 
 msgid "Could not obtain a network address. Check the router or network settings."
-msgstr ""
-
-msgid "Could not recover automatic connections. Open network settings and try again."
 msgstr ""
 
 msgid "Could not register the keyboard shortcut. It may already be in use."

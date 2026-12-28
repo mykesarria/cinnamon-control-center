@@ -46,7 +46,7 @@ test('Bluetooth service loss clears stale devices and recovers on the existing o
     owner = null; env.manager.emit('notify::name-owner'); env.flush();
     assert.equal(visible(app, 'bluetooth'), false);
     assert.equal(app.services.bluetooth.devices.length, 0);
-    assert.equal(app.services.bluetooth.poweredAdapterPaths.length, 0);
+    assert.equal(app.services.bluetooth.snapshotPower().adapters.length, 0);
     assert.equal(app.panelIcons.has('bluetooth'), false);
     owner = ':bluez-new'; env.manager.emit('notify::name-owner'); env.flush();
     assert.equal(visible(app, 'bluetooth'), true); assert.equal(app.services.bluetooth.connectedCount, 1);

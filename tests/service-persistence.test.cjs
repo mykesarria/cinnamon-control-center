@@ -28,22 +28,21 @@ test('Airplane mode is saved when turned on and cleared when turned off', t => {
 });
 
 test('Airplane mode left on before a Cinnamon restart is resumed and can be turned off', t => {
-    const { env, airplane, network } = airplaneSetup(t, {}, env => {
-        env.files.set(STATE, JSON.stringify({ airplane: { networking: true, wifi: true, bluetooth: [] } }));
-        env.client.networking_enabled = false; env.client.wireless_enabled = false;
+    const { env, airplane } = airplaneSetup(t, {}, env => {
+        env.files.set(STATE, JSON.stringify({ airplane: { wifi: true, bluetooth: [] } }));
+        env.client.wireless_enabled = false;
     });
     assert.equal(airplane.active, true, 'the tile does not claim Off while the radios are still off');
     assert.equal(airplane.engaged, true);
     airplane.toggle(); drain(env); env.flush();
     assert.equal(airplane.active, false);
-    assert.equal(network.networkingEnabled, true, 'leaving restores networking');
-    assert.equal(env.client.wireless_enabled, true, 'and the Wi-Fi radio that was on before');
+    assert.equal(env.client.wireless_enabled, true, 'the Wi-Fi radio that was on before is back');
     assert.equal(state(env).airplane, undefined);
 });
 
-test('a saved Airplane mode is discarded when the user already turned networking back on', t => {
+test('a saved Airplane mode is discarded when the user already turned Wi-Fi back on', t => {
     const { env, airplane } = airplaneSetup(t, {}, env => {
-        env.files.set(STATE, JSON.stringify({ airplane: { networking: true, wifi: true, bluetooth: [] } }));
+        env.files.set(STATE, JSON.stringify({ airplane: { wifi: true, bluetooth: [] } }));
     });
     assert.equal(airplane.active, false);
     assert.equal(state(env).airplane, undefined);
@@ -51,8 +50,8 @@ test('a saved Airplane mode is discarded when the user already turned networking
 
 test('an invalid saved Airplane record is ignored', t => {
     const { env, airplane } = airplaneSetup(t, {}, env => {
-        env.files.set(STATE, JSON.stringify({ airplane: { networking: 'yes', wifi: true, bluetooth: ['../../etc'] } }));
-        env.client.networking_enabled = false;
+        env.files.set(STATE, JSON.stringify({ airplane: { wifi: true, bluetooth: ['../../etc'] } }));
+        env.client.wireless_enabled = false;
     });
     assert.equal(airplane.active, false);
 });
@@ -122,7 +121,7 @@ test('CUPS events are throttled and ignored while no instance shows printers', t
 
 test('a saved Airplane mode that still holds Bluetooth off survives a restart with the network back on', t => {
     const { env, airplane, bluetooth } = airplaneSetup(t, { bluetooth: true }, env => {
-        env.files.set(STATE, JSON.stringify({ airplane: { networking: true, wifi: true, bluetooth: [env.adapter.path] } }));
+        env.files.set(STATE, JSON.stringify({ airplane: { wifi: true, bluetooth: [env.adapter.path] } }));
         env.adapter.properties.Powered = false; env.bluemanProxy.state = false;
     });
     assert.equal(airplane.active, true); assert.equal(airplane.status, 'Bluetooth off');
@@ -134,21 +133,17 @@ test('a saved Airplane mode that still holds Bluetooth off survives a restart wi
 
 test('a saved Bluetooth hold ends by itself when Bluetooth is already on after the restart', t => {
     const { env, airplane } = airplaneSetup(t, { bluetooth: true }, env => {
-        env.files.set(STATE, JSON.stringify({ airplane: { networking: true, wifi: true, bluetooth: [env.adapter.path] } }));
+        env.files.set(STATE, JSON.stringify({ airplane: { wifi: true, bluetooth: [env.adapter.path] } }));
     });
     assert.equal(airplane.active, false); assert.equal(state(env).airplane, undefined);
 });
 
-test('a mode saved by a version that turned networking off brings networking back and keeps the radios off', t => {
+test('resuming a saved Airplane mode never turns networking on, whatever else the record holds', t => {
     const { env, airplane, network } = airplaneSetup(t, {}, env => {
         env.files.set(STATE, JSON.stringify({ airplane: { networking: true, wifi: true, bluetooth: [] } }));
         env.client.networking_enabled = false; env.client.wireless_enabled = false;
     });
     drain(env); env.flush();
-    assert.equal(network.networkingEnabled, true, 'the cable is no longer part of the mode');
-    assert.equal(env.client.wireless_enabled, false);
-    assert.equal(airplane.active, true); assert.equal(airplane.engaged, true);
-    assert.deepEqual(state(env).airplane, { wifi: true, bluetooth: [] }, 'the record is rewritten in the new form');
-    airplane.toggle(); drain(env); env.flush();
-    assert.equal(airplane.active, false); assert.equal(env.client.wireless_enabled, true);
+    assert.equal(network.networkingEnabled, false, 'networking belongs to the user');
+    assert.equal(airplane.active, true); assert.deepEqual(state(env).airplane, { wifi: true, bluetooth: [] });
 });

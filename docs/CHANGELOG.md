@@ -1,5 +1,11 @@
 # Em desenvolvimento — estados persistentes e revisão do player
 
+- **Código antigo removido (28/12/2026):** só servia a versões alfa nunca publicadas e nada mais o alimentava.
+  - Recuperação da conexão automática de rede (`links.ts` e o registro em `XDG_RUNTIME_DIR`): o applet não escreve mais
+    `Autoconnect` em nenhum dispositivo.
+  - Cópia única do antigo `UUID.json` para a primeira instância, e o campo `networking` do modo avião salvo. Quem ainda
+    vier de uma versão tão antiga começa com as preferências padrão, e o modo avião não religa a rede cabeada.
+  - `DrivesService.remove()`, `poweredAdapterPaths`, uma variável sem uso e os dois textos que sobraram.
 - **Regras do Cinnamon Spices (28/12/2026):** o pacote passa no `validate-spice` (faltam `info.json` e `screenshot.png`).
   - O applet não substitui mais `Main.messageTray.add`. Com o Não perturbe ligado, a cópia só é guardada para um
     aplicativo que ainda tenha um aviso no histórico: o Cinnamon apaga a origem junto com o último aviso e não anuncia

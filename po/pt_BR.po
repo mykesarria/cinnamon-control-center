@@ -1213,12 +1213,6 @@ msgstr "Não foi possível registrar o atalho de teclado. Ele pode já estar em 
 msgid "Managed by system policy"
 msgstr "Gerenciado pela política do sistema"
 
-msgid "A network operation was interrupted. Turn networking off to recover automatic connections."
-msgstr "Uma operação de rede foi interrompida. Desative a rede para recuperar as conexões automáticas."
-
-msgid "Could not recover automatic connections. Open network settings and try again."
-msgstr "Não foi possível recuperar as conexões automáticas. Abra as configurações de rede e tente novamente."
-
 msgid "UPower could not write the battery charge limits. Check driver and firmware support."
 msgstr "O UPower não conseguiu gravar os limites de carga da bateria. Verifique o suporte do driver e do firmware."
 

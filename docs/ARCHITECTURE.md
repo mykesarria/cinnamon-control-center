@@ -12,7 +12,6 @@ No additional driver, secret agent, RGB protocol or background daemon is install
 | Ethernet / Wi-Fi | NetworkManager devices and profiles; new Wi-Fi security is completed by NM from the AP and adapter, with secrets owned by the existing agent. Carrier is meaningful only when supported. |
 | VPN / WireGuard | Combine readable profiles and active NM connections, including opaque private profiles. Disconnect through NM; never invent a profile to reconnect an opaque connection. |
 | Modem / other interfaces | Observe NM and open native settings; no modem, SIM or operator commands. |
-| Offline restoration | Write-ahead runtime record of Device.Autoconnect values and NM's unique owner. Recover interrupted guards only after confirming networking is off. No activation replay; successful selective restore clears its record. Saved profiles are untouched. |
 | Bluetooth | Observe BlueZ objects and parent adapters; use Blueman power API where supported. API absence permits direct BlueZ fallback; denial/timeout does not. Advanced services stay in Blueman. Missing PowerState is not a block. |
 | Screen / keyboard | Cinnamon power daemon and UPower expose available controls and ranges; keyboard values stay discrete integers, with confirmed readback. Battery presence does not imply lighting or RGB support. |
 | Battery / power profiles | UPower charge threshold requires the support flag and a valid settings-capability mask; advertised power profiles only; endpoint GetAll verifies Profiles/ActiveProfile. Denial/timeout blocks fallback. Writes address the checked unique owner. No sysfs writes. |
@@ -51,11 +50,7 @@ and physical display connectors.
 Display state is independent of DDC brightness discovery, including inactive
 connected outputs. Late replies from an older snapshot/owner are discarded.
 The validation log distinguishes simulation from physical checks. Full connection
-restore state remains session-local. The runtime record preserves only temporary
-autoconnect guards, without credentials or automatic reconnection after reload.
-Recovery must match the NM unique owner and current enumerated device path; unknown
-or malformed data does not cause writes. A failed recovery keeps its record and
-requires explicit retry instead of periodic attempts.
+restore state remains session-local; device autoconnect flags are never written.
 
 Level controls retain Cinnamon's native slider, keyboard handling and drawing.
 Their accessible names include the live value and muted state. Atk.Value is
@@ -117,11 +112,7 @@ The legacy API remains available with failure feedback. Other preference changes
 do not re-register a shortcut. Optional private agent/dialog and popup position
 integrations are guarded locally; no Cinnamon prototype is modified.
 
-Before native settings initialization, a one-time migration copies legacy UUID.json
-to the first instance ID.json if that target is absent. Legacy bytes remain for
-rollback; `.instances-migrated` prevents later copies from inheriting legacy data.
-Both string IDs from Cinnamon and numeric IDs are validated. Existing ID files
-are retained. New instances use defaults and empty keyboard shortcuts.
+New instances use defaults and empty keyboard shortcuts.
 
 Layout uses the owning panel actor for monitor selection, which also handles
 hidden panels at monitor boundaries. Detached applet actors are not measured;
@@ -163,7 +154,7 @@ layer that extends it.
 | Class | Layers (base → final) |
 | --- | --- |
 | `ControlCenterView` | `ui/view/state.ts` (all fields, constructor parameters) → `layout.ts` (geometry, tile pages, scrolling) → `home.ts` (header, media, levels) → `detail.ts` (detail pages, network, monitors) → `builder.ts` (actor tree, signals) → `ui/control-center.ts` (constructor, navigation, `refresh`, `destroy`) |
-| `NetworkService` | `services/network/state.ts` (fields, recovery journal of earlier versions, power, attempts) → `links.ts` (runtime autoconnect writes) → `rows.ts` (UI read models, simple toggles) → `services/network.ts` (client, refresh, scans, activation) |
+| `NetworkService` | `services/network/state.ts` (fields, power, attempts) → `rows.ts` (UI read models, simple toggles) → `services/network.ts` (client, refresh, scans, activation) |
 
 Shared widgets live in `ui/widgets/` (`base`, `buttons`, `levels`, `lists`). Keep
 new fields in the `state` layer, in initialization order, and put a method in the

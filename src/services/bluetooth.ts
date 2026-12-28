@@ -186,9 +186,6 @@ namespace CC {
             this.end('Bluetooth power', error);
             done?.(error);
         }
-        get poweredAdapterPaths(): string[] {
-            return this.available ? this.adapters.filter(a => cached(a, 'Powered', false)).map(a => a.get_object_path()) : [];
-        }
         snapshotPower(): BluetoothPowerSnapshot {
             return { owner: this.owner, adapters: this.available ? this.adapters.filter(a => cached(a, 'Powered', false)) : [] };
         }

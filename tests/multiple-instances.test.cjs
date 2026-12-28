@@ -5,50 +5,6 @@ const { environment } = require('./harness.cjs');
 const uuid = 'control-center@cinnamon-dev';
 const config = '/test/config/cinnamon/spices/' + uuid + '/';
 
-test('legacy preferences migrate exactly once without losing or overwriting files', () => {
-    const env = environment();
-    const legacy = JSON.stringify({ 'popup-width': { value: 580 }, 'header-text': { value: 'Original' } });
-    env.files.set(config + uuid + '.json', legacy);
-    const first = env.applet('16');
-    assert.equal(first.option('popup-width'), 580);
-    assert.equal(first.option('header-text'), 'Original');
-    assert.equal(env.files.get(config + '16.json'), legacy);
-    assert.equal(env.files.get(config + uuid + '.json'), legacy, 'rollback retains original bytes');
-    assert.equal(env.files.get(config + '.instances-migrated'), '16\n');
-    const next = env.applet(17);
-    assert.equal(next.option('popup-width'), 420, 'new instances use defaults');
-    assert.equal(env.files.has(config + '17.json'), false, 'migration never copies settings into a later instance');
-    first.on_applet_removed_from_panel(); next.on_applet_removed_from_panel();
-    const env2 = environment();
-    env2.files.set(config + uuid + '.json', legacy);
-    env2.files.set(config + '16.json', JSON.stringify({ 'popup-width': { value: 640 } }));
-    const existing = env2.files.get(config + '16.json');
-    env2.CC.migrateInstancePreferences(16);
-    assert.equal(env2.files.get(config + '16.json'), existing, 'existing instance preferences win');
-    env2.CC.migrateInstancePreferences(17);
-    assert.equal(env2.files.has(config + '17.json'), false);
-});
-
-test('malformed legacy settings leave new instances usable and preserve the original', () => {
-    const env = environment();
-    for (const contents of ['{broken', '[]', 'null', '42']) {
-        env.files.set(config + uuid + '.json', contents);
-        const app = env.applet(16);
-        assert.equal(app.option('popup-width'), 420);
-        assert.equal(env.files.get(config + uuid + '.json'), contents);
-        assert.equal(env.files.has(config + '16.json'), false);
-        assert.equal(env.files.has(config + '.instances-migrated'), false);
-        assert.ok(env.logs.some(message => message.includes('legacy preferences migration')));
-        app.on_applet_removed_from_panel();
-    }
-});
-
-test('migration rejects invalid instance IDs before accessing preference files', () => {
-    const env = environment();
-    for (const id of [-1, NaN, Infinity, 1.5, '../outside']) assert.throws(() => env.CC.migrateInstancePreferences(id));
-    assert.equal(env.files.size, 0);
-});
-
 test('multiple instances share system services but retain independent preferences, paging and hotkeys', () => {
     const env = environment({ wifi: true, battery: true, bluetooth: true });
     const a = env.applet(16), b = env.applet(17);

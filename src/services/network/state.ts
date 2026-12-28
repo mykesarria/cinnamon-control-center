@@ -2,28 +2,25 @@
 namespace CC {
     /** How long a connection NetworkManager started may take to recover before its failure is announced. */
     const AUTOMATIC_FAILURE_WAIT = 10000;
-    export interface AutoconnectEntry { device: Native; autoconnect: boolean; }
     export interface NetworkAttempt {
         key: string; row: NetworkRow; owner: string; scope: Scope; detach: () => void;
         disconnecting: boolean; active: Native; timer: number; armTimeout: () => void; cancelRequested?: boolean;
         finished?: (error?: unknown) => void;
     }
-    export interface NetworkRecovery { owner: string; devices: Array<{ path: string; autoconnect: boolean }>; }
     export interface InterfaceRow { key: string; name: string; detail: string; icon: string; active: boolean; }
-    /** NetworkService fields, recovery journal, power requests and connection attempts. */
+    /** NetworkService fields, power requests and connection attempts. */
     export abstract class NetworkState extends Service {
         // Implemented by upper layers.
         protected abstract refresh(): void;
         abstract activate(row: NetworkRow, advanced: (device: Native, ap: Native) => void,
             completion?: { scope: Scope; done: (error?: unknown) => void }): void;
         abstract get hardwareEnabled(): boolean;
+        abstract get hasWifi(): boolean;
         abstract get networkingEnabled(): boolean;
         abstract get wifiEnabled(): boolean;
         abstract scan(force?: boolean): void;
         protected abstract allDevices(): Native[];
         protected abstract currentRow(row: NetworkRow): NetworkRow | undefined;
-        protected abstract setAutoconnect(devices: AutoconnectEntry[], scope: Scope,
-            done: (error?: unknown, applied?: AutoconnectEntry[]) => void): void;
         protected abstract wifiDevices(): Native[];
 
         protected nm: Native = null;
@@ -42,11 +39,6 @@ namespace CC {
         protected pendingPower = new Map<'network' | 'wifi', boolean>();
         protected attempts = new Map<string, NetworkAttempt>();
         protected pendingActivations = new Map<string, { row: NetworkRow; advanced: (device: Native, ap: Native) => void }>();
-        protected recoveryPath = GLib.get_user_runtime_dir() + '/' + UUID + '-network-recovery.json';
-        protected recovery: NetworkRecovery | null = null;
-        protected recoveryInvalid = false;
-        protected recoveryAttempted = false;
-        recovering = false;
         protected scanViews = new Set<object>();
         /** Profile last seen in use on each wired device (path -> UUID), while Cinnamon runs. */
         protected lastWired = new Map<string, string>();
@@ -55,58 +47,6 @@ namespace CC {
          * answers before it updates the state, one adapter at a time, so the states alone would lose the first.
          */
         protected wiredInUse = new Set<string>();
-        get recoveryPending(): boolean { return this.recovery !== null || this.recoveryInvalid; }
-        protected saveRecovery(record: NetworkRecovery | null): void {
-            if (GLib.file_set_contents(this.recoveryPath, record ? JSON.stringify(record) : '') === false)
-                throw new Error('NetworkRecoveryWriteFailed');
-            this.recovery = record;
-        }
-        protected loadRecovery(): void {
-            try {
-                const file = Gio.File.new_for_path(this.recoveryPath);
-                if (!file.query_exists(null)) return;
-                const [, bytes] = file.load_contents(null), text = imports.byteArray.toString(bytes);
-                if (!text) return;
-                if (text.length > 131072) throw new Error('InvalidNetworkRecovery');
-                const raw = JSON.parse(text);
-                if (typeof raw?.owner !== 'string' || !/^:[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+$/.test(raw.owner) ||
-                    !Array.isArray(raw.devices) || raw.devices.length > 1024 || raw.devices.some((entry: Native) =>
-                        typeof entry?.path !== 'string' || entry.path.length > 512 ||
-                        !/^\/(?:[A-Za-z0-9_]+\/)*[A-Za-z0-9_]+$/.test(entry.path) || typeof entry.autoconnect !== 'boolean') ||
-                    new Set(raw.devices.map((entry: Native) => entry.path)).size !== raw.devices.length)
-                    throw new Error('InvalidNetworkRecovery');
-                this.recovery = raw;
-            } catch (error) { this.recoveryInvalid = true; this.fail('network recovery', error); }
-        }
-        protected recoverAutoconnect(done: (error?: unknown) => void = () => {}): void {
-            const record = this.recovery;
-            if (!record) { done(); return; }
-            if (this.recovering || !this.ready) { done(); return; }
-            this.recoveryAttempted = true; this.recovering = true; this.changed();
-            const finish = (error?: unknown): void => {
-                if (!error) try { if (this.recovery === record) this.saveRecovery(null); }
-                catch (failure) { error = failure; }
-                this.recovering = false;
-                if (error) this.fail('network recovery', error); else this.clearError();
-                this.changed(); done(error);
-            };
-            dbusCall(Gio.DBus.system, record.owner, '/org/freedesktop/NetworkManager',
-                'org.freedesktop.DBus.Properties', 'Get', new GLib.Variant('(ss)', [
-                    'org.freedesktop.NetworkManager', 'NetworkingEnabled']), this.scope, (result, error) => {
-                    if (error) { finish(error); return; }
-                    const enabled = result?.[0]?.deep_unpack?.() ?? result?.[0];
-                    if (enabled !== false) {
-                        const blocked = new Error(); blocked.name = 'NetworkRecoveryNeedsOffline'; finish(blocked); return;
-                    }
-                    if (this.client?.get_dbus_name_owner?.() !== record.owner) { finish(new Error('NetworkOwnerChanged')); return; }
-                    const targets: AutoconnectEntry[] = [];
-                    for (const entry of record.devices) {
-                        const device = this.allDevices().find(d => nmDevicePath(d) === entry.path);
-                        if (device && entry.autoconnect && !device.get_autoconnect()) targets.push({ device, autoconnect: true });
-                    }
-                    this.setAutoconnect(targets, this.scope, error => finish(error));
-                });
-        }
         get powerBusy(): boolean { return this.powerAction !== null; }
         get networkPowerBusy(): boolean { return this.powerAction === 'network'; }
         get wifiPowerBusy(): boolean { return this.powerAction === 'wifi'; }

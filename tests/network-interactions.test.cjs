@@ -188,7 +188,7 @@ test('Ethernet works normally during Airplane mode and never ends the mode', () 
     requests[0].complete(); other.state = 100; requests[0].active.state = 2; requests[0].active.emit('state-changed', 2, 1); env.flush();
     assert.equal(app.services.airplane.status, 'On', 'a cable is not a radio');
     assert.equal(env.client.wireless_enabled, false); assert.equal(env.bluemanProxy.state, false);
-    assert.equal(service.recoveryPending, false); f.cleanup();
+    f.cleanup();
 });
 
 test('turn off Wi-Fi mid-connection and start Ethernet before the radio command replies', () => {

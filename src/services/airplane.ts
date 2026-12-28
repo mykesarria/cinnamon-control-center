@@ -1,17 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 namespace CC {
-    /**
-     * What Airplane mode must restore, saved so a Cinnamon restart or new login keeps the mode.
-     * `networking` exists only in records of versions that also turned networking off.
-     */
-    interface SavedAirplane { wifi: boolean; bluetooth: string[]; networking?: boolean; }
+    /** What Airplane mode must restore, saved so a Cinnamon restart or new login keeps the mode. */
+    interface SavedAirplane { wifi: boolean; bluetooth: string[]; }
     function savedAirplane(): SavedAirplane | null {
         const raw = SessionState.get('airplane') as Native;
-        if (!raw || typeof raw.wifi !== 'boolean' || (raw.networking !== undefined && typeof raw.networking !== 'boolean') ||
+        if (!raw || typeof raw.wifi !== 'boolean' ||
             !Array.isArray(raw.bluetooth) || raw.bluetooth.length > 16 ||
             raw.bluetooth.some((path: unknown) => typeof path !== 'string' || !/^\/[A-Za-z0-9_/]{1,255}$/.test(path)))
             return null;
-        return { wifi: raw.wifi, bluetooth: raw.bluetooth, networking: raw.networking };
+        return { wifi: raw.wifi, bluetooth: raw.bluetooth };
     }
     /**
      * Airplane mode turns the radios off (Wi-Fi and Bluetooth) and leaves wired links alone,
@@ -39,9 +36,6 @@ namespace CC {
             const saved = this.saved;
             if (!saved || !this.network.ready) return;
             this.saved = null;
-            // Earlier versions also turned networking off. The mode no longer holds the cable,
-            // so that part comes back now; the radios stay off until the mode is left.
-            if (saved.networking && !this.network.networkingEnabled && !this.active) this.network.setNetworkingEnabled(true);
             const wifiOff = saved.wifi && this.network.hasWifi && !this.network.wifiTarget;
             if (this.active || this.resuming || (!wifiOff && !saved.bluetooth.length)) {
                 if (!this.active) SessionState.set('airplane', null);

@@ -45,7 +45,7 @@ test('an error the open popup shows is not also a notification', t => {
 test('background problems never notify by themselves', t => {
     const { env, app, s } = setup(t);
     app.menu.close();
-    for (const context of ['audio initialization', 'desktop settings initialization', 'network recovery', 'printer queue'])
+    for (const context of ['audio initialization', 'desktop settings initialization', 'printer queue'])
         s.desktop.fail(context, new Error('x'));
     env.flush();
     assert.equal(env.notifications.length, 0);

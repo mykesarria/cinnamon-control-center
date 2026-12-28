@@ -279,10 +279,6 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
             const rows = [...names].map(name => ({ get_name: () => name }));
             return { next_file: () => rows.shift() || null, close() {} };
         }
-        copy(target) {
-            if (files.has(target.path)) throw new Error('File exists');
-            files.set(target.path, files.get(this.path));
-        }
     }
     const schema = JSON.parse(fs.readFileSync(path.join(root, 'package/settings-schema.json')));
     class AppletSettings {
@@ -628,7 +624,7 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
             log: text => logs.push(text), logWarning: text => logs.push(text) },
         imports: {
             gi: {
-                Gio: { AppInfo: { launch_default_for_uri: uri => launched.push(['uri',uri]) }, Cancellable, Settings: GSettings, File: { new_for_path: path => new File(path) }, FileIcon: class { constructor({ file }) { this.file = file; } }, FileCopyFlags: { NONE: 0 },
+                Gio: { AppInfo: { launch_default_for_uri: uri => launched.push(['uri',uri]) }, Cancellable, Settings: GSettings, File: { new_for_path: path => new File(path) }, FileIcon: class { constructor({ file }) { this.file = file; } },
                     SettingsSchemaSource: { get_default: () => ({ lookup: () => new Schema() }) },
                     BusType: { SYSTEM: 0, SESSION: 1 }, DBusCallFlags: { NONE: 0 },
                     DBusProxyFlags: { DO_NOT_AUTO_START: 1, GET_INVALIDATED_PROPERTIES: 2 }, DBusObjectManagerClientFlags: { DO_NOT_AUTO_START: 1 },

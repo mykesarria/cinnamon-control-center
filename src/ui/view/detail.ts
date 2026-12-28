@@ -246,13 +246,13 @@ namespace CC {
                 put(this.networkLoginAction, 'visible', s.portal);
                 enable(this.networkLoginAction, this.services.desktop.canOpenUri);
             }
-            const recoverNetworking = s.ready && (!s.networkingEnabled || s.recoveryPending);
+            const networkingOff = s.ready && !s.networkingEnabled;
             const focus = global.stage.get_key_focus();
-            if (!recoverNetworking && focus && this.networkPowerSwitch.actor.contains(focus)) this.back.grab_key_focus();
-            put(this.networkPowerSwitch.actor, 'visible', recoverNetworking);
+            if (!networkingOff && focus && this.networkPowerSwitch.actor.contains(focus)) this.back.grab_key_focus();
+            put(this.networkPowerSwitch.actor, 'visible', networkingOff);
             this.networkPowerSwitch.update(_('Networking'), s.networkingEnabled ? _('On') : _('Off'),
                 s.networkingEnabled ? 'network-wired-symbolic' : 'network-offline-symbolic',
-                s.networkingTarget, s.ready && !s.recovering);
+                s.networkingTarget, s.ready);
             const wired = wireless ? [] : s.wiredRows.reduce((rows, row) => rows.concat(s.profileRows(row)), [] as NetworkRow[]);
             const other = wireless ? [] : s.otherInterfaces;
             for (const actor of [this.wiredHeader, this.wiredHeading]) put(actor, 'visible', !wireless && (wired.length > 0 || other.length > 0));

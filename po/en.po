@@ -1213,12 +1213,6 @@ msgstr "Could not register the keyboard shortcut. It may already be in use."
 msgid "Managed by system policy"
 msgstr "Managed by system policy"
 
-msgid "A network operation was interrupted. Turn networking off to recover automatic connections."
-msgstr "A network operation was interrupted. Turn networking off to recover automatic connections."
-
-msgid "Could not recover automatic connections. Open network settings and try again."
-msgstr "Could not recover automatic connections. Open network settings and try again."
-
 msgid "UPower could not write the battery charge limits. Check driver and firmware support."
 msgstr "UPower could not write the battery charge limits. Check driver and firmware support."
 

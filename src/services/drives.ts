@@ -154,8 +154,6 @@ namespace CC {
                 operation.notice.source.notify(operation.notice);
             } catch (error) { report('device removal notification', error); }
         }
-        // Keep old API for callers that still invoke remove().
-        remove(row: DriveRow): void { this.operate(row); }
         destroy(): void {
             if (this.operation) this.finishOperation(this.operation);
             super.destroy(); this.monitor = null;

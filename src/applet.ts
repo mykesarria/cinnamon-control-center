@@ -46,7 +46,7 @@ namespace CC {
                 const marginAfter = node.get_margin?.(horizontal ? St.Side.TOP : St.Side.LEFT) || 0;
                 const start = horizontal ? y : x, end = start + (horizontal ? panelHeight : panelWidth);
                 const length = horizontal ? height : width;
-                const requiredBefore = length + gap - marginBefore, requiredAfter = length + gap - marginAfter;
+                const requiredBefore = length + gap - marginBefore;
                 const requiredSpace = length + gap - marginBefore - marginAfter;
                 const before = start - (horizontal ? area.y : area.x);
                 const after = (horizontal ? area.y + area.height : area.x + area.width) - end;
@@ -145,7 +145,6 @@ namespace CC {
                 this.panelBatteryPercentage.x_expand = false;
                 this.panelNotificationCount = label('', 'applet-label');
                 this.panelNotificationCount.x_expand = false;
-                migrateInstancePreferences(instance);
                 this.preferences = new Settings.AppletSettings(this.options, metadata.uuid, instance);
                 const keys = ['panel-mode', 'show-network', 'show-wifi', 'show-virtual-networks', 'show-bluetooth', 'show-vpn', 'show-audio', 'show-microphone',
                     'show-notifications', 'show-notification-center', 'show-nightlight', 'show-brightness', 'show-keyboard', 'show-drives', 'show-airplane', 'show-printers',

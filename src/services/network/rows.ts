@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 namespace CC {
     /** Read models for the UI: status, icons, interface/VPN/Wi-Fi rows and simple toggles. */
-    export abstract class NetworkRows extends NetworkLinks {
+    export abstract class NetworkRows extends NetworkState {
         get wifiEnabled(): boolean { return Boolean(this.client?.wireless_enabled); }
         // Global networking toggle, independent of Wi-Fi radio and of whichever
         // connection NetworkManager chooses as primary. Never change priorities.
@@ -12,16 +12,6 @@ namespace CC {
             return Boolean(this.client.networking_enabled);
         }
         setNetworkingEnabled(enabled: boolean): void {
-            if (enabled && this.recoveryPending) {
-                if (this.recoveryInvalid) { const error = new Error(); error.name = 'InvalidNetworkRecovery'; this.fail('network recovery', error); return; }
-                if (this.recovering) {
-                    const unsubscribe = this.subscribe(() => {
-                        if (!this.recovering) { unsubscribe(); if (!this.recoveryPending) this.setNetworkingEnabled(true); }
-                    });
-                    this.scope.add(unsubscribe); return;
-                }
-                this.recoverAutoconnect(error => { if (!error) this.setNetworkingEnabled(true); }); return;
-            }
             if (!this.ready || (!this.powerBusy && this.networkingEnabled === enabled)) return;
             if (!enabled) this.cancelAttempts();
             // NetworkingEnabled is read-only; queue Enable(b), preserving the latest choice.

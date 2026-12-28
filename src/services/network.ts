@@ -6,7 +6,6 @@ namespace CC {
     export class NetworkService extends NetworkRows {
         constructor() {
             super();
-            this.loadRecovery();
             try {
                 this.nm = imports.gi.NM;
                 this.nm.Client.new_async(this.scope.cancellable, (_obj: Native, result: Native) => {
@@ -109,15 +108,6 @@ namespace CC {
                 }
             }
             this.changed();
-            if (this.recovery && !this.recovering && !this.powerBusy) {
-                const owner = this.client?.get_dbus_name_owner?.();
-                if (this.ready && owner && owner !== this.recovery.owner) {
-                    try { this.saveRecovery(null); } catch (error) { this.fail('network recovery', error); }
-                } else if (this.ready && !this.recoveryAttempted) {
-                    if (!this.networkingEnabled) this.recoverAutoconnect();
-                    else if (!this.error) this.error = _('A network operation was interrupted. Turn networking off to recover automatic connections.');
-                }
-            }
             this.runActivations();
         }
 

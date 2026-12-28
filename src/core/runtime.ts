@@ -37,31 +37,6 @@ namespace CC {
     /** Forget the choices (the icon theme changed). */
     export function clearMutedIcons(): void { mutedIcons.clear(); }
 
-    export function migrateInstancePreferences(instance: number | string): void {
-        const id = String(instance);
-        if (!/^\d+$/.test(id) || !Number.isSafeInteger(Number(id))) throw new Error('Invalid applet instance');
-        try {
-            const path = GLib.get_user_config_dir() + '/cinnamon/spices/' + UUID + '/';
-            const legacy = Gio.File.new_for_path(path + UUID + '.json');
-            if (!legacy.query_exists(null)) return;
-            const marker = Gio.File.new_for_path(path + '.instances-migrated');
-            if (marker.query_exists(null)) return;
-            const target = Gio.File.new_for_path(path + id + '.json');
-            if (!target.query_exists(null)) {
-                const [, bytes] = legacy.load_contents(null);
-                const data = JSON.parse(imports.byteArray.toString(bytes));
-                if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid legacy applet preferences');
-                legacy.copy(target, Gio.FileCopyFlags.NONE, null, null);
-            }
-            // Retain the legacy file for rollback; only the first instance inherits it.
-            if (GLib.file_set_contents(marker.get_path(), id + '\n') === false)
-                throw new Error('MigrationMarkerWriteFailed');
-        } catch (error) {
-            // Cinnamon can initialize the per-instance settings even if migration fails.
-            report('legacy preferences migration', error);
-        }
-    }
-
     /** Small state that must survive Cinnamon restarts and new logins, shared by all instances.
      *  Holds no personal identifiers (no SSIDs, MACs or names), only flags and object paths. */
     export class SessionState {
@@ -167,7 +142,6 @@ namespace CC {
         if (code === 'NetworkAddressFailed') return _('Could not obtain a network address. Check the router or network settings.');
         if (code === 'VpnServiceFailed') return _('The VPN service could not start. Check that the plugin for this VPN is installed.');
         if (code === 'NetworkLinkLost') return _('The network link was lost. Check the cable or Wi-Fi signal.');
-        if (code === 'NetworkRecoveryNeedsOffline') return _('A network operation was interrupted. Turn networking off to recover automatic connections.');
         if (/AuthFailed|AuthenticationFailed|NoSecrets|InvalidSecrets|SecretsRequired|BadSecrets/i.test(code))
             return _('Authentication failed. Check the password and try again.');
         if (ioError(error, Gio.IOErrorEnum?.PERMISSION_DENIED) || /AccessDenied|NotAuthorized|PermissionDenied|NotPermitted/i.test(code))
@@ -182,7 +156,6 @@ namespace CC {
             case 'display configuration': return _('Cinnamon could not apply this display mode. Open Display settings.');
             case 'refresh': return _('Could not update the list. Try again.');
             case 'network power': return _('Could not change the network state.');
-            case 'network recovery': return _('Could not recover automatic connections. Open network settings and try again.');
             case 'Wi-Fi toggle': return _('Could not change the Wi-Fi state.');
             case 'network connection': return _('Could not connect or disconnect the network.');
             case 'Bluetooth power': return _('Could not change the Bluetooth state. Open Bluetooth Manager.');
@@ -274,7 +247,7 @@ namespace CC {
     }
 
     /** Failures of background work: the popup shows them while they last, but nobody asked for a result. */
-    const BACKGROUND_WORK = /initialization$|^network recovery$|^printer queue$/;
+    const BACKGROUND_WORK = /initialization$|^printer queue$/;
 
     export abstract class Service {
         readonly scope = new Scope();

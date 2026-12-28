@@ -74,7 +74,6 @@ test('full flight-mode exit leaves airplane mode when radios are restored even i
     assert.equal(airplane.error, '');
     assert.equal(network.networkingEnabled, true);
     assert.equal(network.wifiEnabled, true);
-    assert.equal(network.recoveryPending, false);
 });
 
 test('hardware-blocked Wi-Fi skips Wi-Fi reactivation without timing out on full exit', t => {
@@ -108,7 +107,7 @@ test('Airplane mode turns off only the radios: networking, Ethernet and a VPN on
         'no runtime autoconnect guard is needed any more');
     airplane.toggle(); drain(env); env.flush();
     assert.equal(airplane.active, false); assert.equal(env.client.wireless_enabled, true);
-    assert.equal(ethernet.state, 100); assert.equal(network.recoveryPending, false);
+    assert.equal(ethernet.state, 100);
 });
 
 test('a Wi-Fi radio that was off before the mode stays off when leaving it', t => {
