@@ -1,6 +1,6 @@
 {
   "name": "cinnamon-control-center", "private": true,
-  "version": "0.1.0-alpha.120", "license": "GPL-3.0-or-later",
+  "version": "1.0.0", "license": "GPL-3.0-or-later",
   "description": "Native Cinnamon applet, authored in TypeScript",
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -1,4 +1,5 @@
 """Native custom-button editor checks; only temporary preferences are modified."""
+import faulthandler
 import importlib.util
 import json
 import os
@@ -11,6 +12,16 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
+TIME_LIMIT = float(os.environ.get('CC_EDITOR_TEST_LIMIT', 60))
+
+
+def setUpModule():
+    # These tests wait for real dialogs. One that never answers must fail and show where, not block the run.
+    faulthandler.dump_traceback_later(TIME_LIMIT, exit=True)
+
+
+def tearDownModule():
+    faulthandler.cancel_dump_traceback_later()
 
 
 def load_editor(test, language='C', home=None):

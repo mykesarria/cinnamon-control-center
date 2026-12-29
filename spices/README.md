@@ -26,6 +26,16 @@ the panel style, the accent color and the size, and you can add buttons for your
 - No telemetry. The applet itself loads only one thing from the web: a media cover, when the player gives an
   internet address for it.
 
+## Tested on
+
+| System | Cinnamon |
+| --- | --- |
+| LMDE 7 | 6.6.9, X11, in daily use on a laptop |
+| Linux Mint 22.3 | 6.6.9, X11 |
+| Linux Mint 27 | 6.8.7, X11 and Wayland |
+
+Not tested with real equipment yet: WPA3, hidden networks, networks with a sign-in page and VPNs with their own plugins.
+
 ## Problems
 
 Press `Alt+F2`, type `lg` and look for `Control Center` in the Log tab. Include those lines, your Cinnamon version

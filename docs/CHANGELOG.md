@@ -3,7 +3,7 @@
 Changes that users notice, newest first. The detailed record of the unpublished alpha versions
 is in [history/CHANGELOG-alpha.md](history/CHANGELOG-alpha.md), in Portuguese.
 
-## Unreleased
+## 1.0.0
 
 First public version, for Cinnamon 6.6 and 6.8.
 

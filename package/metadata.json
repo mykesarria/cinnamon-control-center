@@ -2,7 +2,7 @@
   "uuid": "control-center@mykesarria",
   "name": "Control Center",
   "description": "Native quick controls for network, Bluetooth, audio and session actions.",
-  "version": "0.1.0-alpha.120",
+  "version": "1.0.0",
   "max-instances": -1,
   "cinnamon-version": ["6.6", "6.8"]
 }

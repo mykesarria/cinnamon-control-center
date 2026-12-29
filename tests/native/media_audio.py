@@ -64,7 +64,9 @@ def pulse():
             entries = read('list', kind)
             selected = next((entry for entry in entries if entry['name'] == info['default_sink_name' if
                             direction == 'output' else 'default_source_name']), None)
-            result[direction] = None if selected is None else {
+            # Without a microphone the default source is the monitor of the output, which records no one.
+            monitor = direction == 'input' and selected and selected.get('properties', {}).get('device.class') == 'monitor'
+            result[direction] = None if selected is None or monitor else {
                 'name': selected['name'], 'index': selected['index'], 'mute': selected['mute'],
                 'volume': max((value['value'] for value in selected['volume'].values()), default=0),
                 'port': selected.get('active_port') or None}

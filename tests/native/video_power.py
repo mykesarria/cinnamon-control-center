@@ -138,7 +138,7 @@ def verify(before, model, after):
             battery = state['display']; present = battery.get('IsPresent') is True and battery.get('Type') in (2, 3)
             value = battery.get('Percentage'); valid = present and battery.get('BatteryLevel', 1) == 1 and number(value) and 0 <= value <= 100
             check('battery.available', current['available'], present)
-            check('battery.percentage_available', current['percentageAvailable'], valid)
+            if present: check('battery.percentage_available', current['percentageAvailable'], valid)
             if valid: check('battery.percentage', abs(current['percentage'] - value) < 1e-6, True)
             if present: check('battery.charging', current['charging'], battery.get('State') == 1)
             visible = {p: v for p, v in state['devices'].items() if v.get('IsPresent') is True and v.get('Type', 0) > 1}

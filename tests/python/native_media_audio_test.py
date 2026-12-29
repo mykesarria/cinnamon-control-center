@@ -55,6 +55,22 @@ class NativeMediaAudioTests(unittest.TestCase):
         for private in ('private-output-name', 'speaker-port', '/private/track', ':1.987', 'private.example'):
             self.assertNotIn(private, json.dumps(result))
 
+    def test_speaker_monitor_as_default_source_is_not_a_microphone(self):
+        # Without a microphone PipeWire makes the monitor of the output the default source.
+        sinks = [{'name': 'private-output-name', 'index': 7, 'mute': False, 'active_port': 'speaker-port',
+                  'volume': {'front-left': {'value': 49152}}}]
+        sources = [{'name': 'private-output-name.monitor', 'index': 7, 'mute': False, 'active_port': 'speaker-port',
+                    'volume': {'front-left': {'value': 65536}}, 'properties': {'device.class': 'monitor'}}]
+        results = [SimpleNamespace(stdout=json.dumps(value)) for value in (
+            {'default_sink_name': 'private-output-name', 'default_source_name': 'private-output-name.monitor'}, sinks, sources)]
+        with patch.object(checker.shutil, 'which', return_value='/usr/bin/pactl'), \
+                patch.object(checker.subprocess, 'run', side_effect=results):
+            self.native['audio'] = checker.pulse()
+        self.assertEqual(checker.verify(self.native, self.model, self.native)['status'], 'passed')
+        self.model['audio']['hasInput'] = True
+        self.assertIn({'check': 'audio.input.available', 'status': 'failed'},
+                      checker.verify(self.native, self.model, self.native)['checks'])
+
     def test_cvc_ids_wrong_ports_and_nonmaximum_channel_volume_are_detected(self):
         for field, mutate in (
                 ('audio.output.default_index', lambda model: model['audio']['output'].update(index=1007)),

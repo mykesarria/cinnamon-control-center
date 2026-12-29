@@ -15,7 +15,7 @@ namespace CC {
     export const SliderAPI = imports.ui.slider;
     export const Gettext = imports.gettext;
     export const UUID = 'control-center@mykesarria';
-    export const VERSION = '0.1.0-alpha.120';
+    export const VERSION = '1.0.0';
 
     const mutedIcons = new Map<string, string>();
     /**

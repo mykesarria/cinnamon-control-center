@@ -5,7 +5,8 @@ brightness, power, media, notifications and session, in a single popup that foll
 
 ![The Control Center popup and its Wi-Fi page](spices/screenshot.png)
 
-> In development (0.1.0-alpha.120). Not published on Cinnamon Spices yet.
+Version 1.0.0, after 120 alpha versions, daily use and tests on three computers with Cinnamon 6.6 and 6.8.
+See [how it was developed and tested](docs/DEVELOPMENT.md).
 
 ## Features
 
@@ -32,7 +33,7 @@ Cinnamon 6.6 or 6.8. Older versions refuse to load the applet.
 | --- | --- | --- |
 | LMDE 7 / Debian 13 | 6.6.9, X11 | Daily use on a laptop |
 | Linux Mint 22.3 | 6.6.9, X11 | On a desktop PC without battery, Bluetooth, microphone or DDC/CI monitor |
-| Linux Mint 27 beta | 6.8.7, X11 and Wayland | On an all-in-one without battery, Bluetooth or DDC/CI monitor |
+| Linux Mint 27 | 6.8.7, X11 and Wayland | On an all-in-one without battery, Bluetooth or DDC/CI monitor, and in X11 on the same desktop PC |
 
 Everything below is optional. Without it, only the related control is missing or reduced.
 
@@ -110,7 +111,7 @@ run them one by one. Never edit `build/` or `dist/`, which are generated.
 | `tests/` | Automated tests, simulated services and read-only live checks |
 | `tools/` | Build, translations, installer and Cinnamon Spices package |
 | `spices/` | Files of the Cinnamon Spices page |
-| `docs/` | [Architecture, testing and changelog](docs/README.md) |
+| `docs/` | [Architecture, development, testing and changelog](docs/README.md) |
 
 ### Cinnamon Spices package
 

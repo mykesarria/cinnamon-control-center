@@ -60,6 +60,14 @@ class NativeVideoPowerTests(unittest.TestCase):
         for secret in (':private-', '/private/', 'private-display', '1920'):
             self.assertNotIn(secret, json.dumps(result))
 
+    def test_computer_without_battery_is_not_asked_for_a_percentage(self):
+        # UPower still answers 0% for the missing battery of a desktop computer.
+        self.native['power'].update(display={'IsPresent': False, 'Type': 0, 'Percentage': 0.0, 'State': 0}, devices={})
+        self.model['power'].update(available=False, percentageAvailable=True, percentage=0, rows=[])
+        self.assertEqual(self.result()['status'], 'passed')
+        self.model['power']['available'] = True
+        self.assertIn({'check': 'battery.available', 'status': 'failed'}, self.result()['checks'])
+
     def test_external_state_change_or_pending_write_is_skipped(self):
         changed = copy.deepcopy(self.native)
         changed['screen']['percentage'] = 30
