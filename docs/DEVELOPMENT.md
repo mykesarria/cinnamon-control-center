@@ -30,7 +30,7 @@ The applet is tested at three levels, described in [TESTING.md](TESTING.md):
    `ddcutil`, and PipeWire without hardware, including lost services, late answers and suspend.
 3. **Real computers:** the applet in the panel of a normal session, compared with what the system reports.
 
-Last round on real computers, on 28 and 29 December 2026:
+Last round on real computers, on 29 December 2026, with the exact files sent to Cinnamon Spices:
 
 | Computer | System | Session |
 | --- | --- | --- |
@@ -40,16 +40,21 @@ Last round on real computers, on 28 and 29 December 2026:
 | All-in-one | Linux Mint 27, Cinnamon 6.8.7 | X11 and Wayland |
 
 On all of them: the 16 pages without cut text, volume, power mode, night light, do not disturb with
-notifications, a media player and eight appearance options. Mouse and keyboard use was checked on the desktop PC
-and the all-in-one, and on the laptop's system in an isolated Cinnamon. Wi-Fi off and on, Bluetooth, airplane
-mode, keyboard backlight and external monitor brightness were checked on the laptop, the only one with all that
-hardware. The maintainer checked by hand lock and unlock, log out, shut down, suspend, a USB drive, a Bluetooth
-device and the return of the applet after a new login. Each round restored the state it found.
+notifications, a media player, eight appearance options, the preferences window, and mouse and keyboard use. The
+simulated services also ran on each system. Wi-Fi off and on, Bluetooth, airplane mode, keyboard backlight and
+external monitor brightness were checked on the laptop, the only one with all that hardware. Each round restored
+the state it found.
+
+With earlier builds, the maintainer checked by hand lock and unlock, log out, shut down, suspend, a USB drive, a
+Bluetooth device and the return of the applet after a new login.
 
 ## Known limits
 
 Not tested with real equipment yet: WPA3, hidden networks, signing in to a network that asks for it, and VPNs
 with their own plugins. The automated tests cover their logic, not the equipment.
+
+In the simulation, when several sound devices appear together on a busy computer, Cinnamon's sound library (libcvc)
+can list them and still answer that there is no default. The applet then marks none until one is chosen.
 
 ## Next
 
