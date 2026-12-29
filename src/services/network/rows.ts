@@ -37,17 +37,52 @@ namespace CC {
                 default: return '';
             }
         }
-        get virtualRows(): InterfaceRow[] {
+        /** Kind of virtual network a saved profile creates; empty for any other profile. */
+        private virtualProfileType(profile: Native): string {
+            switch (profile.get_connection_type?.()) {
+                case 'bridge': case 'ovs-bridge': return _('Bridge');
+                case 'vlan': return _('VLAN');
+                case 'tun': case 'ip-tunnel': case 'vxlan': return _('Tunnel');
+                default: return '';
+            }
+        }
+        /** NetworkManager only mirrors networks made by libvirt or Docker: turning one off here breaks what uses it. */
+        private createdElsewhere(profile: Native, active: Native): boolean {
+            const flags = this.nm.SettingsConnectionFlags, external = this.nm.ActivationStateFlags?.EXTERNAL ?? 0;
+            const mirrored = flags ? flags.NM_GENERATED | flags.VOLATILE | flags.EXTERNAL : 0;
+            return Boolean((profile?.get_flags?.() ?? 0) & mirrored || (active?.get_state_flags?.() ?? 0) & external);
+        }
+        /** Saved virtual networks, on or off, and the active ones that other programs created. */
+        get virtualRows(): NetworkRow[] {
             if (!this.ready) return [];
-            const rows: InterfaceRow[] = [];
+            const rows: NetworkRow[] = [], saved = new Set<string>();
+            for (const profile of this.profiles()) {
+                const type = this.virtualProfileType(profile), key: string = profile.get_uuid();
+                const current = this.activeFor(key);
+                if (!type || this.createdElsewhere(profile, current)) continue;
+                saved.add(key);
+                const states = this.nm.ActiveConnectionState, state = current?.get_state?.() ?? current?.state;
+                const pending = this.attempts.get('virtual:' + key), stopping = Boolean(pending?.disconnecting || pending?.cancelRequested);
+                const usable = this.networkingEnabled && !stopping;
+                const active = usable && state === states.ACTIVATED;
+                const connecting = usable && !active && (state === states.ACTIVATING || Boolean(pending));
+                const name = cleanLabel(profile.get_id(), _('Network')), iface = cleanLabel(profile.get_interface_name?.() || '');
+                rows.push({ key, name, detail: [type, iface !== name && iface, !this.networkingEnabled ? _('Networking off') :
+                    stopping || state === states.DEACTIVATING ? _('Disconnecting...') : active ? _('Connected') :
+                    connecting ? _('Connecting...') : _('Disconnected')].filter(Boolean).join(' · '),
+                    icon: 'network-workgroup-symbolic', active, connecting, enabled: this.networkingEnabled,
+                    kind: 'virtual', profile, activeConnection: current || pending?.active });
+            }
             for (const device of this.allDevices()) {
                 if (device.state !== this.nm.DeviceState.ACTIVATED) continue;
-                const detail = this.virtualType(device);
-                if (!detail) continue;
+                const type = this.virtualType(device);
+                if (!type) continue;
                 const connection = device.get_active_connection?.();
-                if (connection?.get_vpn?.() || ['vpn', 'wireguard'].includes(connection?.get_connection_type?.())) continue;
+                if (connection?.get_vpn?.() || ['vpn', 'wireguard'].includes(connection?.get_connection_type?.()) ||
+                    saved.has(connection?.get_uuid?.())) continue;
                 rows.push({ key: nmDevicePath(device), name: cleanLabel(device.get_iface(), _('Network')),
-                    detail, icon: 'network-workgroup-symbolic', active: true });
+                    detail: type + (this.createdElsewhere(connection?.get_connection?.(), connection) ? ' · ' + _('Created by another program') : ''),
+                    icon: 'network-workgroup-symbolic', active: true, enabled: false, kind: 'virtual' });
             }
             return rows.sort((a, b) => a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
         }
@@ -142,10 +177,25 @@ namespace CC {
             return profiles.filter(profile => row.kind !== 'wifi' || row.accessPoint.connection_valid(profile))
                 .sort((a, b) => preference(b) - preference(a) || timestamp(b) - timestamp(a) || cleanLabel(a.get_id?.()).localeCompare(cleanLabel(b.get_id?.())));
         }
+        private controllerOf(profile: Native): string {
+            const setting = profile.get_setting_connection?.();
+            return (setting?.get_controller?.() ?? setting?.get_master?.()) || '';
+        }
+        /** Automatic port profiles of a virtual network whose device is idle: nothing in use is replaced. */
+        protected idlePorts(network: Native): Array<{ profile: Native; device: Native }> {
+            const names = [network.get_uuid(), network.get_interface_name?.()].filter(Boolean);
+            const ports: Array<{ profile: Native; device: Native }> = [];
+            for (const device of this.allDevices()) {
+                if (device.state !== this.nm.DeviceState.DISCONNECTED) continue;
+                const profile = this.profilesFor({ kind: 'virtual', device }).find(port => names.includes(this.controllerOf(port)) &&
+                    port.get_setting_connection?.()?.get_autoconnect?.() !== false);
+                if (profile) ports.push({ profile, device });
+            }
+            return ports;
+        }
         /** Whether a port profile's bridge or bond (named by interface or UUID) is already up. */
         private controllerActive(profile: Native): boolean {
-            const setting = profile.get_setting_connection?.();
-            const controller = setting?.get_controller?.() ?? setting?.get_master?.();
+            const controller = this.controllerOf(profile);
             return Boolean(controller) && this.allDevices().some(device => device.state === this.nm.DeviceState.ACTIVATED &&
                 (device.get_iface() === controller || device.get_active_connection?.()?.get_uuid?.() === controller));
         }
@@ -172,7 +222,7 @@ namespace CC {
             return rows;
         }
         protected currentRow(row: NetworkRow): NetworkRow | undefined {
-            const current = (row.kind === 'vpn' ? this.vpnRows : this.rows).find(candidate => candidate.key === (row.baseKey || row.key));
+            const current = (row.kind === 'vpn' ? this.vpnRows : row.kind === 'virtual' ? this.virtualRows : this.rows).find(candidate => candidate.key === (row.baseKey || row.key));
             return row.baseKey && current ? this.profileRows(current).find(candidate => candidate.key === row.key) : current;
         }
         protected activeFor(uuid: string): Native {

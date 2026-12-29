@@ -150,7 +150,8 @@ namespace CC {
                     this.addDetailAction(_('Pair or remove Bluetooth devices'), () => {
                         this.menu.close(); s.desktop.bluetoothManager();
                     }, 'bluetooth-active-symbolic'); break;
-                case 'virtual-networks': this.addDetailAction(_('Network settings'), () => this.openSettings('network')); break;
+                case 'virtual-networks':
+                    this.addDetailAction(_('Manage virtual networks'), () => { this.menu.close(); s.desktop.connectionEditor(); }); break;
                 case 'vpn': this.addDetailAction(_('Manage VPN connections'), () => this.openSettings('network')); break;
                 case 'printers':
                     if (optionalTool('system-config-printer'))
@@ -403,7 +404,11 @@ namespace CC {
                     emptyInfo = _('Battery devices will appear when connected.');
                     emptyIcon = 'battery-missing-symbolic'; break;
                 case 'virtual-networks':
-                    entries = s.network.virtualRows;
+                    entries = s.network.virtualRows.map(row => !row.profile ? { ...row, enabled: undefined } : { ...row,
+                        actionLabel: row.active ? _('Disconnect') : row.connecting ? _('Cancel') : _('Connect'),
+                        actionIcon: row.active || row.connecting ? 'window-close-symbolic' : 'list-add-symbolic',
+                        rowAction: true,
+                        action: () => s.network.activate(row, () => {}) });
                     section = _('Interfaces');
                     emptyTitle = _('No active virtual networks');
                     emptyIcon = 'network-workgroup-symbolic'; break;

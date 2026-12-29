@@ -1519,3 +1519,9 @@ msgstr "Scroll up"
 
 msgid "Scroll down"
 msgstr "Scroll down"
+
+msgid "Manage virtual networks"
+msgstr "Manage virtual networks"
+
+msgid "Created by another program"
+msgstr "Created by another program"

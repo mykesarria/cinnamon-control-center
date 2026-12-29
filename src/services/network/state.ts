@@ -172,7 +172,7 @@ namespace CC {
             if (message && this.error === message) this.clearError();
         }
         protected attemptKey(row: NetworkRow): string {
-            return row.kind === 'vpn' ? 'vpn:' + row.key : row.device ? 'device:' + nmDevicePath(row.device) : 'profile:' + row.profile.get_uuid();
+            return row.kind === 'vpn' || row.kind === 'virtual' ? row.kind + ':' + row.key : row.device ? 'device:' + nmDevicePath(row.device) : 'profile:' + row.profile.get_uuid();
         }
         protected finishAttempt(attempt: NetworkAttempt, error?: unknown): void {
             if (this.attempts.get(attempt.key) !== attempt) return;

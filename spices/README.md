@@ -14,6 +14,7 @@ the panel style, the accent color and the size, and you can add buttons for your
 | `ddcutil` | Brightness of external monitors; your user needs access to the I2C devices |
 | `power-profiles-daemon` | Power mode |
 | `python3-cups` or `cups-client` | Print queue |
+| `nm-connection-editor` or `network-manager-gnome` | Editing and deleting virtual networks |
 | `system-config-printer` | Managing printers and print jobs |
 
 ## Good to know
@@ -22,6 +23,8 @@ the panel style, the accent color and the size, and you can add buttons for your
 - During Do not disturb, Cinnamon discards new notifications. The applet keeps a copy only for applications that
   still have one in the history; the others are lost, urgent ones included.
 - The notification history lasts until you log out and is never written to disk.
+- Virtual networks created by other programs, such as libvirt or Docker, are only listed. Those saved in
+  NetworkManager can be connected and disconnected.
 - New VPNs and company Wi-Fi (802.1X) open the system settings.
 - No telemetry. The applet itself loads only one thing from the web: a media cover, when the player gives an
   internet address for it.
@@ -36,7 +39,9 @@ the panel style, the accent color and the size, and you can add buttons for your
 
 Not tested with real equipment yet: WPA3, hidden networks, networks with a sign-in page and VPNs with their own plugins.
 
-## Problems
+## Problems and suggestions
 
-Press `Alt+F2`, type `lg` and look for `Control Center` in the Log tab. Include those lines, your Cinnamon version
-and your distribution when you report a problem.
+Bug reports, corrections and tips are welcome at <mykesarria@gmail.com>.
+
+For a problem, press `Alt+F2`, type `lg` and look for `Control Center` in the Log tab. Include those lines, your
+Cinnamon version and your distribution. Remove names of networks or devices that you do not want to share.

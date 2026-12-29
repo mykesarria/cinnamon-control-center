@@ -174,9 +174,10 @@ namespace CC {
                 enabled: s.network.ready && s.network.networkingEnabled && s.network.hardwareEnabled,
                 busy: s.network.wifiEnabled && s.network.wifiConnecting,
                 actionDescription: s.network.wifiTarget ? _('Turn off Wi-Fi') : _('Turn on Wi-Fi') });
-            const virtualCount = s.network.virtualRows.length;
-            updateTile('virtual-networks', virtualCount > 0, {
-                title: _('Virtual networks'), subtitle: plural('%d active interface', '%d active interfaces', virtualCount),
+            const virtualRows = s.network.virtualRows, virtualCount = virtualRows.filter(row => row.active).length;
+            updateTile('virtual-networks', virtualRows.length > 0, {
+                title: _('Virtual networks'),
+                subtitle: virtualCount ? plural('%d active interface', '%d active interfaces', virtualCount) : _('Disconnected'),
                 icon: 'network-workgroup-symbolic', active: virtualCount > 0, enabled: true });
             // Balanced is the default; the main action restores the last non-default profile.
             updateTile('power-mode', s.powerMode.available, { title: _('Power mode'),

@@ -51,7 +51,8 @@ On each supported Cinnamon version, X11 and Wayland, after a new login. Note the
 3. Light, dark and high-contrast themes, and a change of theme with the popup open.
 4. Keyboard only: open, Tab, arrows, Enter, Escape; focus is always visible and returns to where it was.
 5. Wi-Fi: turn off and on, connect to a saved, a new, a hidden and a wrong-password network.
-6. Ethernet, VPN and airplane mode, including a new login with airplane mode on.
+6. Ethernet, VPN, virtual networks (a saved bridge off and on, with its port) and airplane mode, including a new
+   login with airplane mode on.
 7. Bluetooth: turn off and on, connect and disconnect a paired device.
 8. Volume, mute and change of device, with headphones plugged in and out; the microphone stays muted after a login.
 9. Brightness of the screen, keyboard and external monitors; projection modes.

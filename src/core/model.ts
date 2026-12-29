@@ -3,7 +3,7 @@ namespace CC {
     export interface Indicator { id: string; icon: string; text: string; }
     export interface NetworkRow {
         key: string; name: string; detail: string; icon: string;
-        active: boolean; enabled: boolean; kind: 'wifi' | 'wired' | 'vpn';
+        active: boolean; enabled: boolean; kind: 'wifi' | 'wired' | 'vpn' | 'virtual';
         connecting?: boolean; baseKey?: string;
         device?: Native; accessPoint?: Native; profile?: Native; activeConnection?: Native;
         strength?: number;

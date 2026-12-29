@@ -43,6 +43,7 @@ Everything below is optional. Without it, only the related control is missing or
 | `ddcutil` | Brightness of external monitors; your user needs access to the I2C devices |
 | `power-profiles-daemon` | Power mode |
 | `python3-cups` or `cups-client` | Print queue |
+| `nm-connection-editor` or `network-manager-gnome` | Editing and deleting virtual networks |
 | `system-config-printer` | Managing printers and print jobs |
 
 ## Install from source
@@ -84,6 +85,8 @@ Each copy of the applet has its own preferences.
 - **Do not disturb:** Cinnamon discards the notifications that arrive meanwhile. The applet keeps a
   copy only for applications that still have one in the history; the others are lost, urgent ones included.
 - **Notification history** lasts until you log out and is never written to disk.
+- **Virtual networks** saved in NetworkManager can be connected and disconnected, and a bridge comes back
+  with its automatic ports. Those created by other programs, such as libvirt or Docker, are only listed.
 - **New VPNs and company Wi-Fi (802.1X)** open the system settings.
 - **Charge limit** appears only when UPower says the laptop supports it.
 - **Not tested with real equipment yet:** WPA3, hidden networks, networks with a sign-in page and VPNs with their own plugins.
@@ -122,6 +125,10 @@ npm run spices -- --validator PATH/validate-spice
 This assembles the folder for the pull request in `dist/spices/` and runs the official validator, which
 comes from `linuxmint/cinnamon-spices-applets`. It sends nothing. `spices/` must have `screenshot.png` and
 `info.json`, which names the author: `{"author": "github-username"}`.
+
+## Contact
+
+Bug reports, corrections and tips are welcome at <mykesarria@gmail.com>.
 
 ## License
 

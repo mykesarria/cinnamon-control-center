@@ -356,6 +356,9 @@ msgstr ""
 msgid "Cover open"
 msgstr ""
 
+msgid "Created by another program"
+msgstr ""
+
 msgid "Critically low battery"
 msgstr ""
 
@@ -627,6 +630,9 @@ msgid "Manage printers"
 msgstr ""
 
 msgid "Manage services"
+msgstr ""
+
+msgid "Manage virtual networks"
 msgstr ""
 
 msgid "Managed by system policy"

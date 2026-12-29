@@ -316,6 +316,13 @@ namespace CC {
                 launch(['blueman-manager'], error => this.fail('Bluetooth pairing manager', error));
             else this.settings('bluetooth');
         }
+        /** The editor lists, changes and deletes every saved connection; Cinnamon's network settings do not. */
+        connectionEditor(): void {
+            if (!this.scope.alive) return;
+            if (!optionalTool('nm-connection-editor')) { this.settings('network'); return; }
+            this.clearError();
+            launch(['nm-connection-editor'], error => this.fail('open settings', error));
+        }
         networkLogin(uri: string): void {
             if (!this.canOpenUri) return;
             if (!/^https?:\/\/[^\s\x00-\x1f]+$/i.test(uri)) { this.settings('network'); return; }

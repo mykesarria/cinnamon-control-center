@@ -689,6 +689,7 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
                         IP_TUNNEL: 17, VXLAN: 19, VETH: 20, OVS_BRIDGE: 26, WIREGUARD: 29, WIFI_P2P: 30, LOOPBACK: 32 },
                     DeviceState: { UNMANAGED: 10, UNAVAILABLE: 20, DISCONNECTED: 30, PREPARE: 40, NEED_AUTH: 60, IP_CONFIG: 70, ACTIVATED: 100, DEACTIVATING: 110, FAILED: 120 },
                     DeviceCapabilities: { CARRIER_DETECT: 1 },
+                    ActivationStateFlags: { EXTERNAL: 128 }, SettingsConnectionFlags: { UNSAVED: 1, NM_GENERATED: 2, VOLATILE: 4, EXTERNAL: 8 },
                     VpnConnectionState: { NEED_AUTH: 2, CONNECT: 3 },
                     ActiveConnectionState: { ACTIVATING: 1, ACTIVATED: 2, DEACTIVATING: 3, DEACTIVATED: 4 },
                     ActiveConnectionStateReason: { USER_DISCONNECTED: 2, SERVICE_STOPPED: 4, CONNECT_TIMEOUT: 6, SERVICE_START_TIMEOUT: 7, SERVICE_START_FAILED: 8, NO_SECRETS: 9, LOGIN_FAILED: 10 },

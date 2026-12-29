@@ -105,6 +105,12 @@ A session service graph is acquired by each instance and released after its view
 is disposed. The last release destroys the graph; partial startup rolls back
 without disposing services owned by healthy instances. Shared controllers keep
 operation guards, power-profile choice and airplane restoration state consistent.
+
+Virtual networks come from saved profiles, so a disconnected one stays listed. Those NetworkManager only mirrors
+(external, generated or volatile) have no action: another program owns them. After a user turns a bridge off,
+NetworkManager brings it back without its ports, so the applet also activates its automatic port profiles on
+idle devices. It never edits a profile.
+
 Network scanning tracks each owning view rather than a single popup-open boolean.
 Shortcut registration uses addXletHotKey/removeXletHotKey when present, so Cinnamon
 chooses the instance for the current monitor. Unshared combinations are checked

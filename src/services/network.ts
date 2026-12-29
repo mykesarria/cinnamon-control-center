@@ -211,9 +211,11 @@ namespace CC {
                 completion?.done(new Error('NetworkActivationFailed')); return;
             }
             row = current;
+            // Started from the saved profile alone: NetworkManager creates and removes the interface.
+            const software = row.kind === 'vpn' || row.kind === 'virtual';
             const pending = this.attempts.get(this.attemptKey(row));
             if (pending && !pending.active && !pending.disconnecting &&
-                (row.kind === 'vpn' || ((row.active || row.connecting) &&
+                (software || ((row.active || row.connecting) &&
                     (!row.device || (!this.deviceConnecting(row.device) && row.device.state !== this.nm.DeviceState.ACTIVATED))))) {
                 pending.cancelRequested = Boolean(row.connecting); this.changed(); completion?.done(); return;
             }
@@ -234,7 +236,7 @@ namespace CC {
                 }
                 row = { ...row, profile };
             }
-            const vpnActive = row.kind === 'vpn' ? row.activeConnection || this.activeFor(row.key) || this.attempts.get(this.attemptKey(row))?.active : null;
+            const softwareActive = software ? row.activeConnection || this.activeFor(row.key) || this.attempts.get(this.attemptKey(row))?.active : null;
             const disconnecting = Boolean(row.active || row.connecting);
             const attempt = this.startAttempt(row, disconnecting, completion?.done);
             if (!attempt) { completion?.done(new Error('NetworkActivationFailed')); return; }
@@ -260,14 +262,17 @@ namespace CC {
                             catch (error) { this.finishAttempt(attempt, error); }
                             if (this.scope.alive) this.refresh();
                         });
-                    } else this.watchActivation(attempt, active);
+                    } else {
+                        if (row.kind === 'virtual') this.connectPorts(profile);
+                        this.watchActivation(attempt, active);
+                    }
                 } catch (error) { if (attempt.scope.alive) this.finishAttempt(attempt, error); }
                 if (this.scope.alive) this.refresh();
             };
             const cancel = attempt.scope.cancellable;
             try {
-                if (row.kind === 'vpn') {
-                    const active = vpnActive;
+                if (software) {
+                    const active = softwareActive;
                     if (disconnecting && active) this.client.deactivate_connection_async(active, cancel,
                         (c: Native, r: Native) => done(c, r, 'deactivate_connection_finish'));
                     else if (row.profile) this.client.activate_connection_async(row.profile, null, null, cancel,
@@ -305,6 +310,14 @@ namespace CC {
                         (c: Native, r: Native) => done(c, r, 'add_and_activate_connection_finish'));
                 }
             } catch (error) { this.finishAttempt(attempt, error); }
+        }
+        /** After its user turned a bridge off, NetworkManager brings it back without its ports: "connected" to nothing.
+         *  They start with it, not after it, because a bridge that asks for an address needs them. */
+        private connectPorts(network: Native): void {
+            for (const { profile, device } of this.idlePorts(network))
+                this.client.activate_connection_async(profile, device, null, this.scope.cancellable, (client: Native, result: Native) => {
+                    try { client.activate_connection_finish(result); } catch (error) { this.fail('network connection', error); }
+                });
         }
         protected watchActivation(attempt: NetworkAttempt, active: Native): void {
             if (!active || typeof active.connect !== 'function' || typeof active.get_state !== 'function')
