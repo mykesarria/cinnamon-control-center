@@ -1,7 +1,11 @@
-imports.searchPath.unshift(imports.gi.GLib.getenv('CC_SIM_DIR')); const { CC, Main, errors, until, sleep, ok, py, start, run, keep } = imports.lib; const { nm, st, boot, row, go, idle, told } = imports.net_common;
+imports.searchPath.unshift(imports.gi.GLib.getenv('CC_SIM_DIR')); const { CC, Main, errors, until, sleep, ok, py, start, run, keep } = imports.lib; const { nm, st, boot, row, go, idle, told } = imports.net_common; const { GLib } = imports.gi;
 run('rede: conectar', async () => {
  const n = await boot(); ok('redes iguais unidas em uma linha', n.rows.filter(r => r.name === 'Casa').length === 1); ok('rede oculta não aparece', !n.rows.some(r => !r.name));
- go(n, 'Casa'); ok('mostra conectando', await until(() => row(n, 'Casa').connecting)); ok('conecta em rede salva', await until(() => row(n, 'Casa').active && idle(n)), [row(n, 'Casa').detail, n.summary]); ok('  resumo e ícone', n.summary === 'Casa' && /signal|wireless/.test(n.icon), [n.summary, n.icon]);
+ go(n, 'Casa'); ok('mostra conectando', await until(() => row(n, 'Casa').connecting)); ok('conecta em rede salva', await until(() => row(n, 'Casa').active && idle(n)), [row(n, 'Casa').detail, n.summary]); 
+ // NetworkManager announces the active connection and the internet check separately; the summary follows the second.
+ const seen = [n.summary], t0 = GLib.get_monotonic_time(), good = () => n.summary === 'Casa' && /signal|wireless/.test(n.icon) && !/no-route/.test(n.icon);
+ const settled = await until(() => { if (seen[seen.length - 1] !== n.summary) seen.push(n.summary); return good(); }); if (seen.length > 1) print('  --    resumo acertou em ' + Math.round((GLib.get_monotonic_time() - t0) / 1000) + ' ms: ' + seen.join(' > '));
+ ok('  resumo e ícone', settled, [n.summary, n.icon]);
  const sel = nm("[OBJ[a.p['org.freedesktop.NetworkManager.Connection.Active']['SpecificObject']].p['org.freedesktop.NetworkManager.AccessPoint']['Strength'] for a in OBJ.values() if isinstance(a,Act)]"); ok('  escolhe o ponto de acesso mais forte', Number(sel[0]) === 80, sel);
  go(n, 'Trabalho'); ok('troca direto para outra', await until(() => row(n, 'Trabalho').active && !row(n, 'Casa').active && idle(n)), n.summary); ok('  sem avisos de erro', told().length === 0 && !n.error);
  go(n, 'Trabalho'); ok('desconecta', await until(() => !row(n, 'Trabalho').active && idle(n)) && st().dev.wlan0[0] === 30, st());
