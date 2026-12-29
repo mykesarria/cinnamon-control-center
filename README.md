@@ -3,7 +3,7 @@
 One panel applet for the quick settings of the Cinnamon desktop: network, Bluetooth, sound,
 brightness, power, media, notifications and session, in a single popup that follows your theme.
 
-![The Control Center popup and its Wi-Fi page](spices/screenshot.png)
+![Control Center in light and dark themes, with its Wi-Fi, notifications, Bluetooth, power mode and sound pages](spices/screenshot.png)
 
 Version 1.0.0, after 120 alpha versions, daily use and tests on three computers with Cinnamon 6.6 and 6.8.
 See [how it was developed and tested](docs/DEVELOPMENT.md).
@@ -21,6 +21,10 @@ See [how it was developed and tested](docs/DEVELOPMENT.md).
 - **Notifications:** history of the session, with each notification's actions.
 - **Devices:** safe removal of USB drives, the print queue, batteries and their charge limit.
 - **Session:** lock, system settings, log out and shut down.
+
+![The same popup with four Cinnamon themes](docs/images/themes.png)
+
+The colors come from your Cinnamon theme. The pictures use sample data.
 
 A control appears only when its hardware or service exists. The interface is in English,
 Brazilian Portuguese and Spanish.

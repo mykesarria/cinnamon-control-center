@@ -263,8 +263,8 @@ msgstr "Silenciar"
 msgid "Muted"
 msgstr "Silenciado"
 
-msgid "Native quick controls for network, Bluetooth, audio and session actions."
-msgstr "Controles rápidos nativos de red, Bluetooth, audio y sesión."
+msgid "Wi-Fi, Bluetooth, sound, brightness, media, notifications and power in one popup that follows your theme."
+msgstr "Wi-Fi, Bluetooth, sonido, brillo, música, notificaciones y energía en una sola ventana que sigue su tema."
 
 msgid "Network"
 msgstr "Red"

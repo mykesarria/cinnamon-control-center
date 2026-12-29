@@ -698,9 +698,6 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-msgid "Native quick controls for network, Bluetooth, audio and session actions."
-msgstr ""
-
 msgid "Needs attention"
 msgstr ""
 
@@ -1389,6 +1386,9 @@ msgid "Wi-Fi interface"
 msgstr ""
 
 msgid "Wi-Fi off"
+msgstr ""
+
+msgid "Wi-Fi, Bluetooth, sound, brightness, media, notifications and power in one popup that follows your theme."
 msgstr ""
 
 msgid "Width stays fixed. Flexible height fits the content. Disable it to choose a minimum height; content can still grow without scrolling."

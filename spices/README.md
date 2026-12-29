@@ -1,12 +1,35 @@
 # Control Center
 
-One applet for the quick settings of the Cinnamon desktop: network, Bluetooth, sound, brightness,
-power, media, notifications and session, in a single popup that follows your theme.
+Everything you reach for during the day, one click away: Wi-Fi, Bluetooth, sound, brightness, music,
+notifications and power, in a single popup that follows your Cinnamon theme, light or dark.
 
-A control appears only when its hardware or service exists. You choose which tiles appear, their order,
-the panel style, the accent color and the size, and you can add buttons for your own applications and commands.
+## What you can do
+
+- **Connect:** choose a Wi-Fi network, a Bluetooth device or a saved VPN without opening the system settings.
+- **Sound:** change the volume and the microphone, and switch between speakers and headphones.
+- **Brightness:** adjust the laptop screen, the keyboard light and external monitors that support it.
+- **Music and video:** see the cover, pause, skip and move along the track of any player, browsers included.
+- **Notifications:** read again what you missed in this session, or turn on Do not disturb.
+- **Power:** see the batteries, change the power mode and limit the charge on laptops that support it.
+- **Devices:** remove USB drives safely, check the print queue and choose how monitors are used.
+- **Session:** lock, log out or shut down.
+
+A control appears only when your computer has the hardware or service for it.
+
+## How to use
+
+1. Add **Control Center** to the panel and click it.
+2. Click a tile to turn it on or off. Click its arrow to see networks, devices and other options.
+3. Right-click the applet and choose **Configure** to make it yours: which tiles appear and their order, the
+   accent color, the size, a keyboard shortcut, and buttons for your own applications and commands.
+
+The whole popup also works from the keyboard: `Tab` to move, `Enter` to choose, `Esc` to go back.
+It works next to Cinnamon's own applets and does not change them.
+Available in English, Spanish and Portuguese.
 
 ## Optional packages
+
+Nothing here is required. Without a package, only its control is missing or reduced.
 
 | Package | Used for |
 | --- | --- |
