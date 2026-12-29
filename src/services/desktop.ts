@@ -40,16 +40,12 @@ namespace CC {
         }
         private connectSessionServices(): void {
             try {
-                Gio.DBusProxy.new_for_bus(Gio.BusType.SESSION, Gio.DBusProxyFlags.DO_NOT_AUTO_START, null,
-                    'org.gnome.SessionManager', '/org/gnome/SessionManager', 'org.gnome.SessionManager',
-                    this.scope.cancellable, (_source: Native, result: Native) => {
-                        let proxy: Native;
-                        try { proxy = Gio.DBusProxy.new_for_bus_finish(result); } catch (_error) { return; }
-                        if (!this.scope.alive) return;
-                        this.sessionProxy = proxy;
-                        this.scope.connect(proxy, 'notify::g-name-owner', () => this.changed());
-                        this.changed();
-                    });
+                imports.misc.gnomeSession.SessionManager((proxy: Native, error: Native) => {
+                    if (error || !this.scope.alive) return;
+                    this.sessionProxy = proxy;
+                    this.scope.connect(proxy, 'notify::g-name-owner', () => this.changed());
+                    this.changed();
+                }, this.scope.cancellable);
             } catch (_error) { /* Session services can be unavailable. */ }
             if (!this.lockController) this.connectScreenSaver();
         }
@@ -203,16 +199,18 @@ namespace CC {
         }
         logout(): void {
             if (this.busy || !this.canLogout || !this.begin('session logout')) return;
-            // Cinnamon 6.6 uses the GNOME bus name. Mode 0 retains confirmation.
-            dbusCall(Gio.DBus.session, proxyOwner(this.sessionProxy), '/org/gnome/SessionManager',
-                'org.gnome.SessionManager', 'Logout', new GLib.Variant('(u)', [0]), this.scope,
-                (_result, error) => this.end('session logout', error));
+            // Mode 0 retains confirmation.
+            this.callSession('Logout', new GLib.Variant('(u)', [0]), 'session logout');
         }
         powerDialog(): void {
             if (this.busy || !this.canPowerDialog || !this.begin('power dialog')) return;
-            dbusCall(Gio.DBus.session, proxyOwner(this.sessionProxy), '/org/gnome/SessionManager',
-                'org.gnome.SessionManager', 'Shutdown', null, this.scope,
-                (_result, error) => this.end('power dialog', error));
+            this.callSession('Shutdown', null, 'power dialog');
+        }
+        /** Sent to the session manager that is running now, never to one started by the request. */
+        private callSession(method: string, args: Native, action: string): void {
+            const proxy = this.sessionProxy;
+            dbusCall(Gio.DBus.session, proxyOwner(proxy), proxy.g_object_path, proxy.g_interface_name, method, args,
+                this.scope, (_result, error) => this.end(action, error));
         }
         settings(module?: string): void {
             if (!this.scope.alive) return;

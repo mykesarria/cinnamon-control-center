@@ -3,6 +3,7 @@ if (GLib.getenv('CC_SIM') !== '1') throw new Error('only in the simulation');
 globalThis.global = { log() {}, logError(m) { errors.push(String(m)); }, logWarning() {}, ui_scale: 1, settings: {} };
 var errors = []; for (const k of ['logError']) { const old = globalThis[k]; globalThis[k] = (e, m) => { errors.push(String(m || '') + ' ' + e); }; }
 imports.searchPath.unshift(GLib.getenv('CC_SIM_DIR') + '/stubs', GLib.getenv('CC_BUILD'));
+imports.searchPath.push('/usr/share/cinnamon/js'); // Cinnamon's own modules, wherever there is no stub.
 var CC = imports.applet.CC; var Main = imports.ui.main;
 var loop = new GLib.MainLoop(null, false), fails = 0, count = 0;
 var sleep = ms => new Promise(r => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => { r(); return false; }));

@@ -195,3 +195,24 @@ test('Log out and Lock follow administrator lockdown live, with the menu open, a
     assert.deepEqual(JSON.parse(JSON.stringify(logout.params.deep_unpack())), [0], 'mode 0 keeps Cinnamon\'s confirmation');
     app.on_applet_removed_from_panel(); env.flush();
 });
+
+test('the saved state is optional: a first start is silent, an unreadable file is reported', () => {
+    for (const [content, reported] of [[undefined, false], ['{broken', true]]) {
+        const env = environment(), path = env.CC.SessionState.path();
+        if (content !== undefined) env.files.set(path, content);
+        assert.equal(env.CC.SessionState.get('anything'), undefined);
+        assert.equal(env.logs.some(log => log.includes('session state read')), reported);
+    }
+});
+
+test('session controls that arrive after the applet was removed, or never, change nothing', () => {
+    for (const failed of [false, true]) {
+        const env = environment(); let ready;
+        env.context.imports.misc.gnomeSession.SessionManager = callback => { ready = callback; };
+        const service = new env.CC.DesktopService(); env.flush();
+        assert.equal(service.canLogout, false);
+        if (failed) { ready(null, new Error('No session')); assert.equal(service.canPowerDialog, false); }
+        service.destroy(); ready(env.sessionProxy, null); assert.equal(service.canLogout, false);
+        env.flush(); assert.equal(env.timers.size, 0);
+    }
+});

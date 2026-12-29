@@ -250,12 +250,17 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
         is_writable(key) { return writable[key] !== false; }
         set_boolean(key, value) { settingsWrites.push([key, value]); booleans[key] = value; this.emit('changed', key); return true; }
     }
+    const notFound = () => Object.assign(new Error('No such file'), { code: 1, matches: (_domain, code) => code === 1 });
     class File {
         // Like g_file_new_for_path, absolute paths are canonicalized ('..' and '.' removed).
         constructor(path) { this.path = typeof path === 'string' && path.startsWith('/') ? require('path').posix.normalize(path) : path; }
         get_child(name) { return new File(this.path + '/' + name); }
         get_path() { return this.path; }
-        query_exists() { return files.has(this.path); }
+        // Waiting for a folder or a slow disk would freeze the panel: only the asynchronous forms exist here.
+        query_info_async(_attributes, _flags, _priority, cancellable, callback) {
+            queue.push(() => { if (!cancellable?.is_cancelled?.()) callback(this, {}); });
+        }
+        query_info_finish() { if (!files.has(this.path)) throw notFound(); return {}; }
         get_parent() { const index = this.path.lastIndexOf('/'); return index > 0 ? new File(this.path.slice(0, index)) : new File('/'); }
         query_info() {
             const info = fileInfos.get(this.path);
@@ -264,7 +269,7 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
             return { get_file_type: () => info.link ? 3 : info.type ?? 1, get_attribute_uint32: name => name === 'unix::mode' ? info.mode ?? 0o755 : info.uid ?? 1000,
                 get_attribute_boolean: () => info.executable ?? true, get_is_symlink: () => !!info.link, get_symlink_target: () => info.link || null };
         }
-        load_contents() { return [true, files.get(this.path), null]; }
+        load_contents() { if (!files.has(this.path)) throw notFound(); return [true, files.get(this.path), null]; }
         load_contents_async(cancellable, callback) {
             queue.push(() => { if (!cancellable?.is_cancelled?.()) callback(this, {}); });
         }
@@ -272,12 +277,20 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
             if (!files.has(this.path)) throw new Error('No such file');
             return [true, files.get(this.path), null];
         }
-        enumerate_children() {
+        enumerate_children_async(_attributes, _flags, _priority, cancellable, callback) {
+            queue.push(() => { if (!cancellable?.is_cancelled?.()) callback(this, {}); });
+        }
+        enumerate_children_finish() {
             const depth = this.path.split('/').length, names = new Set([...files.keys()]
                 .filter(path => path.startsWith(this.path + '/')).map(path => path.split('/')[depth]));
-            if (!names.size) throw new Error('No such directory');
+            if (!names.size) throw notFound();
             const rows = [...names].map(name => ({ get_name: () => name }));
-            return { next_file: () => rows.shift() || null, close() {} };
+            return {
+                next_files_async(count, _priority, cancel, callback) {
+                    queue.push(() => { if (!cancel?.is_cancelled?.()) callback(this, rows.splice(0, count)); });
+                },
+                next_files_finish: result => result, close() {}
+            };
         }
     }
     const schema = JSON.parse(fs.readFileSync(path.join(root, 'package/settings-schema.json')));
@@ -418,7 +431,8 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
     const bluemanProxy = new BluemanProxy();
     const colorProxy = new Proxy({ NightLightActive: false, DisabledUntilTomorrow: false });
     colorProxy.get_name_owner = () => ':color';
-    const sessionProxy = new Proxy({}, '/org/gnome/SessionManager');
+    const sessionProxy = Object.assign(new Proxy({}, '/org/gnome/SessionManager'),
+        { g_object_path: '/org/gnome/SessionManager', g_interface_name: 'org.gnome.SessionManager' });
     const screenSaverProxy = Object.assign(new Proxy({}, '/org/cinnamon/ScreenSaver'),
         { g_name: 'org.cinnamon.ScreenSaver', g_object_path: '/org/cinnamon/ScreenSaver', g_interface_name: 'org.cinnamon.ScreenSaver' });
     const screenSaverProxies = [];
@@ -624,7 +638,7 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
             log: text => logs.push(text), logWarning: text => logs.push(text) },
         imports: {
             gi: {
-                Gio: { AppInfo: { launch_default_for_uri: uri => launched.push(['uri',uri]) }, Cancellable, Settings: GSettings, File: { new_for_path: path => new File(path) }, FileIcon: class { constructor({ file }) { this.file = file; } },
+                Gio: { IOErrorEnum: { NOT_FOUND: 1 }, io_error_quark: () => 42, AppInfo: { launch_default_for_uri: uri => launched.push(['uri',uri]) }, Cancellable, Settings: GSettings, File: { new_for_path: path => new File(path) }, FileIcon: class { constructor({ file }) { this.file = file; } },
                     SettingsSchemaSource: { get_default: () => ({ lookup: () => new Schema() }) },
                     BusType: { SYSTEM: 0, SESSION: 1 }, DBusCallFlags: { NONE: 0 },
                     DBusProxyFlags: { DO_NOT_AUTO_START: 1, GET_INVALIDATED_PROPERTIES: 2 }, DBusObjectManagerClientFlags: { DO_NOT_AUTO_START: 1 },
@@ -642,12 +656,11 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
                             }
                             const proxy = name === 'org.freedesktop.UPower.Device' ? (args[4].endsWith('/DisplayDevice') ? batteryProxy : powerDeviceProxies.get(args[4]) || new Proxy()) :
                                 name === 'org.freedesktop.UPower' ? upowerProxy :
-                                name === 'org.cinnamon.SettingsDaemon.Power.Screen' ? screenProxy :
-                                name === 'org.cinnamon.SettingsDaemon.Power.Keyboard' ? keyboardProxy :
+                                name.startsWith('org.cinnamon.SettingsDaemon.Power') ? assert.fail('Cinnamon supplies the power proxies') :
                                 name === 'org.freedesktop.UPower.KbdBacklight' ? keyboardProxies.get(args[4]) || keyboardProxy :
                                 name === 'org.blueman.Applet' ? bluemanProxy :
                                 name === 'org.cinnamon.SettingsDaemon.Color' ? colorProxy :
-                                name === 'org.gnome.SessionManager' ? sessionProxy :
+                                name === 'org.gnome.SessionManager' ? assert.fail('Cinnamon supplies the session proxy') :
                                 name === 'org.cinnamon.ScreenSaver' ? assert.fail('Cinnamon supplies the screensaver proxy') :
                                 name === 'net.hadess.PowerProfiles' ? legacyPowerProfilesProxy :
                                 name === 'org.freedesktop.UPower.PowerProfiles' ? modernPowerProfilesProxy :
@@ -705,6 +718,10 @@ function environment({ wifi = false, bluetooth = false, battery = false, brightn
             gettext: { bindtextdomain() {}, dgettext: (_, text) => text, dngettext: (_, one, many, n) => n === 1 ? one : many },
             mainloop: { timeout_add(ms, fn) { const id = ++timerId; const callback = () => fn(); callback.due = virtualTime + ms; timers.set(id, callback); return id; }, source_remove(id) { timers.delete(id); } },
             misc: { util: { trySpawn: argv => launched.push([...argv]) },
+                gnomeSession: { SessionManager: callback => { queue.push(() => callback(sessionProxy, null)); return sessionProxy; } },
+                interfaces: { getDBusProxyAsync(name, callback) {
+                    assert.equal(name, 'org.cinnamon.SettingsDaemon.Power.Screen'); queue.push(() => callback(screenProxy, null));
+                } },
                 screenSaver: { ScreenSaverProxy: function () { screenSaverProxies.push(screenSaverProxy); return screenSaverProxy; } } },
             ui: { applet: { Applet, AppletPopupMenu: Menu, AllowedLayout: { BOTH: 3 } },
                 popupMenu: { PopupMenu: Menu, PopupMenuManager: class { addMenu() {} }, Switch: NativeSwitch }, slider: { Slider }, settings: { AppletSettings },

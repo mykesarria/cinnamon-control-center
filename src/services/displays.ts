@@ -136,14 +136,24 @@ namespace CC {
         /** Many desktop boards feed their VGA plug from a DisplayPort signal, and the driver only reports the latter. */
         private readPlugs(generation: number): void {
             if (!this.monitors.some(monitor => !monitor.builtin && DIGITAL_PORT.test(monitor.connector))) return;
-            const files: Native[] = [];
-            try {
-                const folder = Gio.File.new_for_path('/sys/class/drm');
-                const rows = folder.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null);
-                for (let row = rows.next_file(null); row; row = rows.next_file(null))
-                    if (/^card\d+-/.test(row.get_name())) files.push(folder.get_child(row.get_name()).get_child('edid'));
-                rows.close(null);
-            } catch (_error) { return; }
+            const folder = Gio.File.new_for_path('/sys/class/drm'), files: Native[] = [], cancellable = this.scope.cancellable;
+            const next = (rows: Native): void => rows.next_files_async(64, GLib.PRIORITY_DEFAULT, cancellable,
+                (_rows: Native, result: Native) => {
+                    if (!this.scope.alive || generation !== this.generation) return;
+                    let found: Native[];
+                    try { found = rows.next_files_finish(result); } catch (_error) { return; }
+                    for (const row of found)
+                        if (/^card\d+-/.test(row.get_name())) files.push(folder.get_child(row.get_name()).get_child('edid'));
+                    if (found.length) next(rows); else this.readEdids(files, generation);
+                });
+            folder.enumerate_children_async('standard::name', Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, cancellable,
+                (_folder: Native, result: Native) => {
+                    if (!this.scope.alive) return;
+                    // A system without this folder keeps the driver's names.
+                    try { next(folder.enumerate_children_finish(result)); } catch (_error) { return; }
+                });
+        }
+        private readEdids(files: Native[], generation: number): void {
             const inputs = new Map<string, boolean[]>();
             let pending = files.length;
             // Not read at once: the kernel can hold these files while it probes the outputs.

@@ -706,7 +706,7 @@ test('popup width follows its preference and card density does not resize the vi
 
 test('customization glyph always uses the packaged symbolic sliders instead of a fixed-color theme icon', () => {
     const env = environment();
-    env.context.imports.gi.Gtk.IconTheme = { get_default: () => ({ has_icon: () => true }) };
+    env.context.imports.gi.Gtk.IconTheme = { get_default: () => ({ lookup_icon: () => ({}) }) };
     const app = env.applet();
     const glyph = app.view.settingsButton.children[0];
     assert.match(glyph.gicon.file.path, /glyphs\/cinnamon-control-center-configure-symbolic\.svg$/);

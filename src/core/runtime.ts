@@ -28,7 +28,7 @@ namespace CC {
             let chosen = mutedIcons.get(key);
             if (chosen === undefined) {
                 const theme = Gtk.IconTheme.get_default(), file = String(theme.lookup_icon(name, 16, 0)?.get_filename() || '');
-                chosen = file.includes('/Mint-X/') && theme.has_icon('xsi-' + name) ? 'xsi-' + name : name;
+                chosen = file.includes('/Mint-X/') && theme.lookup_icon('xsi-' + name, 16, 0) ? 'xsi-' + name : name;
                 mutedIcons.set(key, chosen);
             }
             return chosen;
@@ -49,13 +49,14 @@ namespace CC {
             if (SessionState.cache) return SessionState.cache;
             let data: Record<string, unknown> = {};
             try {
-                const file = Gio.File.new_for_path(SessionState.path());
-                if (file.query_exists(null)) {
-                    const [, bytes] = file.load_contents(null), text = imports.byteArray.toString(bytes);
-                    const raw = text && text.length <= 65536 ? JSON.parse(text) : null;
-                    if (raw && typeof raw === 'object' && !Array.isArray(raw)) data = raw;
-                }
-            } catch (error) { report('session state read', error); }
+                const [, bytes] = Gio.File.new_for_path(SessionState.path()).load_contents(null);
+                const text = imports.byteArray.toString(bytes);
+                const raw = text && text.length <= 65536 ? JSON.parse(text) : null;
+                if (raw && typeof raw === 'object' && !Array.isArray(raw)) data = raw;
+            } catch (error) {
+                // Nothing was saved yet on a first start.
+                if (!ioError(error, Gio.IOErrorEnum?.NOT_FOUND)) report('session state read', error);
+            }
             SessionState.cache = data;
             return data;
         }

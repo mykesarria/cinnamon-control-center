@@ -101,20 +101,25 @@ namespace CC {
             if (typeof name !== 'string' || !name || name.length > 4096 || /[\x00-\x1f\x7f]/.test(name)) name = 'start-here-symbolic';
             if (name === this.headerIconSource) return;
             this.headerIconSource = name;
-            try {
-                if (name.startsWith('/')) {
-                    const file = Gio.File.new_for_path(name);
-                    if (!file.query_exists(null)) throw new Error('Missing header icon');
-                    this.homeIcon.gicon = new Gio.FileIcon({ file });
-                } else {
-                    if (!imports.gi.Gtk.IconTheme.get_default().has_icon(name)) throw new Error('Missing header icon');
-                    this.homeIcon.icon_name = name;
-                }
-                this.homeIcon.icon_type = name.includes('-symbolic') ? St.IconType.SYMBOLIC : St.IconType.FULLCOLOR;
-            } catch (_error) {
-                this.homeIcon.icon_name = 'start-here-symbolic';
-                this.homeIcon.icon_type = St.IconType.SYMBOLIC;
+            if (!name.startsWith('/')) {
+                let found = false;
+                try { found = Boolean(imports.gi.Gtk.IconTheme.get_default().lookup_icon(name, 24, 0)); }
+                catch (_error) { /* Without an icon theme the standard icon is used. */ }
+                this.setHomeIcon(found ? name : 'start-here-symbolic');
+                return;
             }
+            // The picture can be on a slow or network folder: ask without stopping the panel, then show it.
+            const file = Gio.File.new_for_path(name);
+            file.query_info_async('standard::type', Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, this.scope.cancellable,
+                (_file: Native, result: Native) => {
+                    if (!this.scope.alive || name !== this.headerIconSource) return;
+                    try { file.query_info_finish(result); } catch (_error) { this.setHomeIcon('start-here-symbolic'); return; }
+                    this.setHomeIcon(name, new Gio.FileIcon({ file }));
+                });
+        }
+        private setHomeIcon(name: string, picture: Native = null): void {
+            if (picture) this.homeIcon.gicon = picture; else this.homeIcon.icon_name = name;
+            this.homeIcon.icon_type = name.includes('-symbolic') ? St.IconType.SYMBOLIC : St.IconType.FULLCOLOR;
         }
         protected refreshOutputPicker(): void {
             const s = this.services.audio, input = this.levelsPage === 'input';

@@ -7,8 +7,8 @@ const { environment } = require('../harness.cjs');
 function iconTheme(env, name, folder, own = true) {
     const Gtk = env.context.imports.gi.Gtk;
     Gtk.Settings = { get_default: () => ({ gtk_icon_theme_name: name }) };
-    Gtk.IconTheme = { get_default: () => ({ has_icon: icon => own && icon.startsWith('xsi-'),
-        lookup_icon: icon => ({ get_filename: () => '/usr/share/icons/' + folder + '/status/scalable/' + icon + '.svg' }) }) };
+    Gtk.IconTheme = { get_default: () => ({ lookup_icon: icon => icon.startsWith('xsi-') && !own ? null :
+        ({ get_filename: () => '/usr/share/icons/' + folder + '/status/scalable/' + icon + '.svg' }) }) };
 }
 const mute = env => { for (const stream of [env.sink, env.source]) stream.is_muted = true; };
 

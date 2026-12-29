@@ -19,8 +19,11 @@ namespace CC {
         constructor(private iface = 'org.cinnamon.SettingsDaemon.Power.Screen', private minimum = 1) {
             super();
             this.scope.add(() => this.screenScope.destroy());
-            this.createProxy(Gio.BusType.SESSION, 'org.cinnamon.SettingsDaemon.Power',
-                '/org/cinnamon/SettingsDaemon/Power', iface, proxy => {
+            try {
+                imports.misc.interfaces.getDBusProxyAsync(iface, (proxy: Native, error: Native) => {
+                    if (!this.scope.alive) return;
+                    if (error) { report('optional power service', error); return; }
+                    this.ready = true;
                     this.screen = proxy;
                     this.scope.connect(proxy, 'g-signal', (_p, _sender, signal: string) => {
                         if (signal === 'Changed' && !this.writing && this.desired === null && !this.steps) this.readBrightness();
@@ -33,6 +36,7 @@ namespace CC {
                     });
                     this.readBrightness();
                 });
+            } catch (error) { report('optional power service', error); }
         }
         get brightnessTarget(): BacklightTarget | null {
             const owner = proxyOwner(this.screen);

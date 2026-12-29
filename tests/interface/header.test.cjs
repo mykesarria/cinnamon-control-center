@@ -7,11 +7,19 @@ function iconEnvironment() {
     const env = environment({ battery: true });
     env.context.imports.gi.St.IconType.FULLCOLOR = 2;
     env.context.global.settings.get_string = () => 'distribution-logo';
-    env.context.imports.gi.Gtk.IconTheme = { get_default: () => ({ has_icon: name =>
-        ['distribution-logo', 'custom-symbolic', 'menu-logo', 'other-menu-logo', 'start-here-symbolic'].includes(name) }) };
+    env.context.imports.gi.Gtk.IconTheme = { get_default: () => ({ lookup_icon: name =>
+        ['distribution-logo', 'custom-symbolic', 'menu-logo', 'other-menu-logo', 'start-here-symbolic'].includes(name) ? {} : null }) };
     env.context.imports.ui.appletManager = { getRunningInstancesForUuid: () => [] };
     return env;
 }
+
+/** The look-up answers later, as on a slow or network folder. */
+const waiting = [];
+function pictureFile(path, exists, asked) {
+    return { path, query_info_async(_attributes, _flags, _priority, _cancellable, callback) { asked(); waiting.push(() => callback(this, {})); },
+        query_info_finish() { if (!exists) throw new Error('No such file'); return {}; } };
+}
+const answer = () => { for (const callback of waiting.splice(0)) callback(); };
 
 test('home shows the automatic distribution icon without Quick controls and details keep their titles', () => {
     const env = iconEnvironment(), app = env.applet(); app.menu.open(); env.flush();
@@ -64,17 +72,29 @@ test('header customization changes icon and plain text immediately and can retur
 
 test('file icons are bounded by the St icon size and are not queried on unrelated refreshes', () => {
     const env = iconEnvironment(); let queries = 0;
-    env.context.imports.gi.Gio.File = { new_for_path: path => ({ path, query_exists() { queries++; return path === '/tmp/logo.png'; } }) };
+    env.context.imports.gi.Gio.File = { new_for_path: path => pictureFile(path, path === '/tmp/logo.png', () => queries++) };
     env.context.imports.gi.Gio.FileIcon = class { constructor({ file }) { this.file = file; } };
     const app = env.applet(); app.preferences.set('header-custom', true);
-    app.preferences.set('header-icon', '/tmp/logo.png');
+    app.preferences.set('header-icon', '/tmp/logo.png'); answer();
     assert.equal(app.view.homeIcon.gicon.file.path, '/tmp/logo.png'); assert.equal(app.view.homeIcon.icon_size, 24);
     const count = queries; app.view.refresh(); app.view.refresh(); assert.equal(queries, count);
-    app.preferences.set('header-icon', '/tmp/deleted-logo.png');
+    app.preferences.set('header-icon', '/tmp/deleted-logo.png'); answer();
     assert.equal(app.view.homeIcon.gicon, null); assert.equal(app.view.homeIcon.icon_name, 'start-here-symbolic');
     app.preferences.set('header-icon', 'custom-symbolic');
     assert.equal(app.view.homeIcon.gicon, null); assert.equal(app.view.homeIcon.icon_name, 'custom-symbolic');
     app.on_applet_removed_from_panel();
+});
+
+test('a late answer about a picture cannot replace a newer choice or touch a removed applet', () => {
+    const env = iconEnvironment();
+    env.context.imports.gi.Gio.File = { new_for_path: path => pictureFile(path, path === '/tmp/logo.png', () => {}) };
+    const app = env.applet(); app.preferences.set('header-custom', true);
+    for (const path of ['/tmp/logo.png', '/tmp/deleted-logo.png']) {
+        app.preferences.set('header-icon', path); app.preferences.set('header-icon', 'custom-symbolic'); answer();
+        assert.equal(app.view.homeIcon.icon_name, 'custom-symbolic'); assert.equal(app.view.homeIcon.gicon, null);
+    }
+    app.preferences.set('header-icon', '/tmp/logo.png'); const icon = app.view.homeIcon;
+    app.on_applet_removed_from_panel(); answer(); assert.equal(icon.gicon, null);
 });
 
 test('missing menu APIs and invalid icons fall back safely without changing popup dimensions', () => {
@@ -120,11 +140,11 @@ test('custom header icon size updates independently of the icon source and clamp
 
 test('large header icons reserve extra title space and file icons stay bounded', () => {
     const env = iconEnvironment(); let queries = 0;
-    env.context.imports.gi.Gio.File = { new_for_path: path => ({ path, query_exists() { queries++; return path.startsWith('/tmp/'); } }) };
+    env.context.imports.gi.Gio.File = { new_for_path: path => pictureFile(path, path.startsWith('/tmp/'), () => queries++) };
     env.context.imports.gi.Gio.FileIcon = class { constructor({ file }) { this.file = file; } };
     const app = env.applet(); app.menu.open(); env.flush(); const v = app.view;
     app.preferences.set('popup-width', 320); app.preferences.set('header-custom', true);
-    app.preferences.set('header-text', 'A'.repeat(160)); app.preferences.set('header-icon', '/tmp/wide-logo.svg');
+    app.preferences.set('header-text', 'A'.repeat(160)); app.preferences.set('header-icon', '/tmp/wide-logo.svg'); answer();
     const budget = () => Number(/max-width: (\d+)px/.exec(v.title.style)[1]);
     const initial = budget(), count = queries;
     app.preferences.set('header-icon-size', 999999);

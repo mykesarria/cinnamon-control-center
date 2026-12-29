@@ -25,12 +25,14 @@ The [audit reports](history/audits/) record the problems found and how they were
 
 The applet is tested at three levels, described in [TESTING.md](TESTING.md):
 
-1. **Automated:** 971 Node tests and 96 Python tests at version 1.0.0.
+1. **Automated:** 974 Node tests and 96 Python tests at version 1.0.0.
 2. **Simulated services:** the real code of the applet against simulated NetworkManager, BlueZ, UPower and
    `ddcutil`, and PipeWire without hardware, including lost services, late answers and suspend.
 3. **Real computers:** the applet in the panel of a normal session, compared with what the system reports.
 
-Last round on real computers, on 29 December 2026, with the exact files sent to Cinnamon Spices:
+Last round on real computers, on 29 December 2026, with the exact files sent to Cinnamon Spices on the laptop, on
+Linux Mint 22.3 and on the all-in-one in X11. Wayland and the desktop PC with Linux Mint 27 ran the build just before,
+which reached the session, the screen brightness, the monitor list and the header icon in another way:
 
 | Computer | System | Session |
 | --- | --- | --- |
@@ -47,6 +49,24 @@ the state it found.
 
 With earlier builds, the maintainer checked by hand lock and unlock, log out, shut down, suspend, a USB drive, a
 Bluetooth device and the return of the applet after a new login.
+
+## Speed and memory
+
+Measured in the same round, on a session that had just started:
+
+| | All-in-one, Cinnamon 6.8.7 | Desktop PC, Cinnamon 6.6.9 |
+| --- | --- | --- |
+| Opening the popup, until its first picture | 70 ms | 65 to 81 ms |
+| The same for Cinnamon's calendar | 69 to 94 ms | 141 to 160 ms |
+| Opening a page, until its first picture | 36 ms | 47 to 50 ms |
+| Processor use while closed | too small to measure | about 1 to 2.5 points, mostly the NetworkManager client |
+
+The first visit to a page takes longer, up to about 130 ms. The closed applet uses about 20 MB. Fifty openings with a
+page each left memory unchanged, and no interface elements were added after the first visits.
+
+Cinnamon 6.6 keeps every style it has computed and searches all of them for each new element, so a session slows down
+when styles keep changing, as in a stress test. Normal use stops adding styles after the first visit to each page.
+Cinnamon 6.8 corrected that search.
 
 ## Known limits
 
