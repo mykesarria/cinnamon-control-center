@@ -181,12 +181,13 @@ namespace CC {
             const setting = profile.get_setting_connection?.();
             return (setting?.get_controller?.() ?? setting?.get_master?.()) || '';
         }
-        /** Automatic port profiles of a virtual network whose device is idle: nothing in use is replaced. */
+        /** Automatic port profiles of a virtual network whose device is idle: nothing in use is replaced.
+         *  A device the user disconnected has autoconnect off, one that went down with its bridge does not. */
         protected idlePorts(network: Native): Array<{ profile: Native; device: Native }> {
             const names = [network.get_uuid(), network.get_interface_name?.()].filter(Boolean);
             const ports: Array<{ profile: Native; device: Native }> = [];
             for (const device of this.allDevices()) {
-                if (device.state !== this.nm.DeviceState.DISCONNECTED) continue;
+                if (device.state !== this.nm.DeviceState.DISCONNECTED || device.get_autoconnect?.() === false) continue;
                 const profile = this.profilesFor({ kind: 'virtual', device }).find(port => names.includes(this.controllerOf(port)) &&
                     port.get_setting_connection?.()?.get_autoconnect?.() !== false);
                 if (profile) ports.push({ profile, device });

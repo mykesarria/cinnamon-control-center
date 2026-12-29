@@ -123,6 +123,7 @@ test('turning a bridge on also connects its idle automatic ports, which NetworkM
         f.env.devices.push(device); return device;
     };
     const cable = port('cable', 30), byUuid = port('by-uuid', 30, { controller: bridge.get_uuid() });
+    port('disconnected-by-user', 30).autoconnect = false;
     port('in-use', 100); port('manual', 30, { autoconnect: false }); port('other', 30, { controller: 'br1' });
     const app = f.open();
     app.services.network.activate(app.services.network.virtualRows[0], () => {}); f.env.flush();
