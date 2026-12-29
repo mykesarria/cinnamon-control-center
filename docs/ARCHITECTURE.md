@@ -144,7 +144,7 @@ without changing the along-panel anchor. The size reset includes this preference
 
 ## Build and runtime
 
-TypeScript 5.8.3, strict checking, ES2017 output, shared `CC` namespace. Source files
+TypeScript 5.8.3, strict checking, ES2020 output, shared `CC` namespace. Source files
 are grouped by responsibility and compiled in the explicit order in `tsconfig.json`.
 The output exports the legacy Cinnamon module-level `main` function. No Node modules,
 bundler or background helper process is needed at runtime.
