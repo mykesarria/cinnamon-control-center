@@ -50,9 +50,20 @@ Everything below is optional. Without it, only the related control is missing or
 | `nm-connection-editor` or `network-manager-gnome` | Editing and deleting virtual networks |
 | `system-config-printer` | Managing printers and print jobs |
 
-## Install from source
+## Install
 
-Needs Node.js 18+, npm and Python 3.10+. Run it as your own user, **without `sudo`**:
+Control Center is [in review for Cinnamon Spices](https://github.com/linuxmint/cinnamon-spices-applets/pull/9599).
+Until it is there, install it from the [latest release](https://github.com/mykesarria/cinnamon-control-center/releases/latest):
+
+1. Download `control-center@mykesarria-1.0.0.zip` and open a terminal in the folder where it was saved.
+2. Run these commands as your own user, **without `sudo`**:
+
+   ```sh
+   unzip control-center@mykesarria-1.0.0.zip
+   sh control-center-1.0.0/install.sh
+   ```
+
+It needs only Python 3.10+, which these systems already have. To build it from the source instead, with Node.js 18+ and npm:
 
 ```sh
 npm ci
@@ -62,6 +73,8 @@ npm run build
 
 Then open **System Settings → Applets**, find **Control Center** and add it to the panel.
 The installer changes no other applet and installs no packages.
+
+These commands are in the extracted folder and in the source:
 
 | Command | Effect |
 | --- | --- |
@@ -130,9 +143,17 @@ This assembles the folder for the pull request in `dist/spices/` and runs the of
 comes from `linuxmint/cinnamon-spices-applets`. It sends nothing. `spices/` must have `screenshot.png` and
 `info.json`, which names the author: `{"author": "github-username"}`.
 
+### Release archive
+
+```sh
+npm run release
+```
+
+This makes the archive of a GitHub release in `dist/release/`: the built applet, its translations and the installer.
+
 ## Contact
 
-Bug reports, corrections and tips are welcome at <mykesarria@gmail.com>.
+Open an [issue](https://github.com/mykesarria/cinnamon-control-center/issues) or write to <mykesarria@gmail.com>. Bug reports, corrections and tips are welcome.
 
 ## License
 

@@ -25,7 +25,7 @@ The [audit reports](history/audits/) record the problems found and how they were
 
 The applet is tested at three levels, described in [TESTING.md](TESTING.md):
 
-1. **Automated:** 974 Node tests and 96 Python tests at version 1.0.0.
+1. **Automated:** 974 Node tests and 101 Python tests at version 1.0.0.
 2. **Simulated services:** the real code of the applet against simulated NetworkManager, BlueZ, UPower and
    `ddcutil`, and PipeWire without hardware, including lost services, late answers and suspend.
 3. **Real computers:** the applet in the panel of a normal session, compared with what the system reports.
